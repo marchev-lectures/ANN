@@ -35,24 +35,34 @@ The performance of an MLP is dependent on hyperparameters that control the optim
 
 ### **2.3 Architecture Diagram**
 
+```mermaid
 graph LR  
     subgraph Input  
-    x1((x1))  
-    x2((x2))  
+        x1((x1))  
+        x2((x2))  
     end  
+
     subgraph Hidden  
-    h1((h1))  
-    h2((h2))  
-    h3((h3))  
+        h1((h1))  
+        h2((h2))  
+        h3((h3))  
     end  
+
     subgraph Output  
-    y1((y1))  
+        y1((y1))  
     end  
-    x1 & x2 \--\> h1 & h2 & h3  
-    h1 & h2 & h3 \--\> y1  
-    style Input fill:\#e1f5fe  
-    style Hidden fill:\#fff9c4  
-    style Output fill:\#fff3e0
+
+    x1 --> h1  
+    x1 --> h2  
+    x1 --> h3  
+    x2 --> h1  
+    x2 --> h2  
+    x2 --> h3  
+
+    h1 --> y1  
+    h2 --> y1  
+    h3 --> y1  
+```
 
 ### **2.4 Uses**
 
@@ -63,27 +73,33 @@ graph LR
 
 #### **Scikit-learn**
 
-from sklearn.neural\_network import MLPClassifier  
-\# simple, CPU-based implementation  
-mlp \= MLPClassifier(hidden\_layer\_sizes=(100, 50), max\_iter=300, activation='relu', solver='adam')  
-mlp.fit(X\_train, y\_train)
+```python
+from sklearn.neural_network import MLPClassifier  
+# simple, CPU-based implementation  
+mlp = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=300, activation='relu', solver='adam')  
+mlp.fit(X_train, y_train)
+```
 
 #### **PyTorch**
 
+```python
 import torch.nn as nn  
-model \= nn.Sequential(  
-    nn.Linear(input\_dim, 100),  
+model = nn.Sequential(  
+    nn.Linear(input_dim, 100),  
     nn.ReLU(),  
-    nn.Linear(100, output\_dim)  
+    nn.Linear(100, output_dim)  
 )
+```
 
 #### **TensorFlow/Keras**
 
+```python
 from tensorflow.keras import layers, models  
-model \= models.Sequential(\[  
-    layers.Dense(100, activation='relu', input\_shape=(input\_dim,)),  
-    layers.Dense(output\_dim, activation='softmax')  
-\])
+model = models.Sequential([  
+    layers.Dense(100, activation='relu', input_shape=(input_dim,)),  
+    layers.Dense(output_dim, activation='softmax')  
+])
+```
 
 ## **3\. Radial Basis Function Networks (RBF)**
 
@@ -99,18 +115,19 @@ Activation: $\\phi(x) \= \\exp\\left( \-\\frac{||x \- \\mu||^2}{2\\sigma^2} \\ri
 * **Spread (**$\\sigma$**):** Controls the receptive field. Too narrow \= overfitting; too wide \= underfitting.
 
 ### **3.3 Architecture Diagram**
-
+```mermaid
 graph LR  
-    I\[Input x\] \--\> |Dist| H1((Gaussian 1))  
-    I \--\> |Dist| H2((Gaussian 2))  
-    I \--\> |Dist| H3((Gaussian 3))  
-    H1 \--\> |w1| S((Sum))  
-    H2 \--\> |w2| S  
-    H3 \--\> |w3| S  
-    S \--\> O\[Output\]  
-    style H1 fill:\#ffe0b2  
-    style H2 fill:\#ffe0b2  
-    style H3 fill:\#ffe0b2
+    I[Input x] -->|Dist| H1((Gaussian 1))  
+    I -->|Dist| H2((Gaussian 2))  
+    I -->|Dist| H3((Gaussian 3))  
+
+    H1 -->|w1| S((Sum))  
+    H2 -->|w2| S  
+    H3 -->|w3| S  
+
+    S --> O[Output]
+
+```
 
 ### **3.4 Uses**
 
@@ -121,29 +138,35 @@ graph LR
 
 #### **Scikit-learn (Approximation)**
 
-from sklearn.kernel\_approximation import RBFSampler  
-from sklearn.linear\_model import SGDClassifier  
-rbf\_feature \= RBFSampler(gamma=1, random\_state=1)  
-X\_features \= rbf\_feature.fit\_transform(X)  
-clf \= SGDClassifier().fit(X\_features, y)
+```python
+from sklearn.kernel_approximation import RBFSampler  
+from sklearn.linear_model import SGDClassifier  
+rbf_feature = RBFSampler(gamma=1, random_state=1)  
+X_features = rbf_feature.fit_transform(X)  
+clf = SGDClassifier().fit(X_features, y)
+```
 
 #### **PyTorch (Custom Layer)**
 
+```python
 class RBFLayer(nn.Module):  
-    def \_\_init\_\_(self, in\_features, num\_centers, gamma=1.0):  
-        super().\_\_init\_\_()  
-        self.centers \= nn.Parameter(torch.Tensor(num\_centers, in\_features))  
-        self.gamma \= gamma  
+    def __init__(self, in_features, num_centers, gamma=1.0):  
+        super().__init__()  
+        self.centers = nn.Parameter(torch.Tensor(num_centers, in_features))  
+        self.gamma = gamma  
     def forward(self, x):  
-        dists \= torch.cdist(x, self.centers) \# Euclidean distance  
-        return torch.exp(-self.gamma \* dists.pow(2))
+        dists = torch.cdist(x, self.centers) # Euclidean distance  
+        return torch.exp(-self.gamma * dists.pow(2))
+```
 
 #### **TensorFlow/Keras**
 
+```python
 class RBFLayer(layers.Layer):  
     def call(self, inputs):  
-        diff \= tf.expand\_dims(inputs, 1\) \- tf.expand\_dims(self.centers, 0\)  
-        return tf.exp(-self.gamma \* tf.reduce\_sum(tf.square(diff), axis=-1))
+        diff = tf.expand_dims(inputs, 1) - tf.expand_dims(self.centers, 0)  
+        return tf.exp(-self.gamma * tf.reduce_sum(tf.square(diff), axis=-1))
+```
 
 ## **4\. Self-Organizing Maps (SOM)**
 
@@ -157,18 +180,29 @@ SOMs are unsupervised networks that map high-dimensional data onto a 2D grid whi
 * **Learning Rate Decay:** Must decrease over time to freeze the map topology.
 
 ### **4.3 Architecture Diagram**
+```mermaid
+graph TD
+    subgraph Input_Space
+        I[Input Vector]
+    end
 
-graph TD  
-    subgraph Input\_Space  
-    I\[Input Vector\]  
-    end  
-    subgraph Lattice\_Grid  
-    N1((N)) \--- N2((N)) \--- N3((N))  
-    N4((N)) \--- N5((BMU)) \--- N6((N))  
-    N7((N)) \--- N8((N)) \--- N9((N))  
-    end  
-    I \-.-\>|Competes| N1 & N2 & N3 & N4 & N5 & N6 & N7 & N8 & N9  
-    style N5 fill:\#f44336,color:white
+    subgraph Lattice_Grid
+        N1((N)) --- N2((N)) --- N3((N))
+        N4((N)) --- N5((BMU)) --- N6((N))
+        N7((N)) --- N8((N)) --- N9((N))
+    end
+
+    I -.->|Competes| N1
+    I -.->|Competes| N2
+    I -.->|Competes| N3
+    I -.->|Competes| N4
+    I -.->|Competes| N5
+    I -.->|Competes| N6
+    I -.->|Competes| N7
+    I -.->|Competes| N8
+    I -.->|Competes| N9
+
+```
 
 ### **4.4 Uses**
 
@@ -204,14 +238,38 @@ GMDH is an inductive learning algorithm that evolves the network structure. It b
 
 ### **5.3 Architecture Diagram**
 
-graph TD  
-    x1\[x1\] & x2\[x2\] & x3\[x3\] \--\> L1N1(Poly 1\)  
-    x2 & x3 \--\> L1N2(Poly 2\)  
-    x1 & x3 \--\> L1N3(Poly 3\)  
-    L1N1 & L1N2 \--\> L2N1(Poly 4\)  
-    L1N2 & L1N3 \--\> L2N2(Poly 5\)  
-    L2N1 \--\> Out(Output)  
-    style Out fill:\#90caf9
+```mermaid
+graph TD
+    x1[x1]
+    x2[x2]
+    x3[x3]
+
+    L1N1(Poly 1)
+    L1N2(Poly 2)
+    L1N3(Poly 3)
+    L2N1(Poly 4)
+    L2N2(Poly 5)
+    Out(Output)
+
+    x1 --> L1N1
+    x2 --> L1N1
+    x3 --> L1N1
+
+    x2 --> L1N2
+    x3 --> L1N2
+
+    x1 --> L1N3
+    x3 --> L1N3
+
+    L1N1 --> L2N1
+    L1N2 --> L2N1
+
+    L1N2 --> L2N2
+    L1N3 --> L2N2
+
+    L2N1 --> Out
+
+```
 
 ### **5.4 Uses**
 
@@ -241,17 +299,25 @@ Boltzmann Machines are stochastic recurrent neural networks. They define a proba
 
 ### **6.3 Architecture Diagram**
 
-graph TD  
-    subgraph Hidden  
-    H1((h1)) \--- H2((h2))  
-    end  
-    subgraph Visible  
-    V1((v1)) \--- V2((v2)) \--- V3((v3))  
-    end  
-    H1 \--- V1 & V2 & V3  
-    H2 \--- V1 & V2 & V3  
-    style Hidden fill:\#ef5350  
-    style Visible fill:\#42a5f5
+```mermaid
+graph TD
+    subgraph Hidden
+        H1((h1)) --- H2((h2))
+    end
+
+    subgraph Visible
+        V1((v1)) --- V2((v2)) --- V3((v3))
+    end
+
+    H1 --- V1
+    H1 --- V2
+    H1 --- V3
+
+    H2 --- V1
+    H2 --- V2
+    H2 --- V3
+
+```
 
 ### **6.4 Uses**
 
@@ -285,22 +351,32 @@ A DBN is composed of multiple layers of RBMs stacked on top of each other. They 
 
 ### **7.3 Architecture Diagram**
 
+```mermaid
 graph TD  
-    subgraph Layer\_3\_Top  
-    H3\_1((h3\_1)) \--- H3\_2((h3\_2))  
+    subgraph Layer_3_Top  
+        H3_1((h3_1)) --- H3_2((h3_2))  
     end  
-    subgraph Layer\_2  
-    H2\_1((h2\_1)) \--\> H3\_1 & H3\_2  
-    H2\_2((h2\_2)) \--\> H3\_1 & H3\_2  
+
+    subgraph Layer_2  
+        H2_1((h2_1)) --> H3_1  
+        H2_1 --> H3_2  
+        H2_2((h2_2)) --> H3_1  
+        H2_2 --> H3_2  
     end  
-    subgraph Layer\_1  
-    H1\_1((h1\_1)) \--\> H2\_1 & H2\_2  
-    H1\_2((h1\_2)) \--\> H2\_1 & H2\_2  
+
+    subgraph Layer_1  
+        H1_1((h1_1)) --> H2_1  
+        H1_1 --> H2_2  
+        H1_2((h1_2)) --> H2_1  
+        H1_2 --> H2_2  
     end  
+
     subgraph Visible  
-    V1((v)) \--\> H1\_1 & H1\_2  
-    end  
-    style Layer\_3\_Top fill:\#ffcc80
+        V1((v)) --> H1_1  
+        V1 --> H1_2  
+    end
+
+```
 
 ### **7.4 Uses**
 
@@ -332,14 +408,15 @@ Neuro-Fuzzy systems combine the learning capability of neural networks with the 
 
 ### **8.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    I\[Inputs\] \--\> L1\[Layer 1: Fuzzification\]  
-    L1 \--\> L2\[Layer 2: Rules/Firing\]  
-    L2 \--\> L3\[Layer 3: Normalization\]  
-    L3 \--\> L4\[Layer 4: Defuzzification\]  
-    L4 \--\> O\[Output\]  
-    style L1 fill:\#e1bee7  
-    style L4 fill:\#c5cae9
+    I[Inputs] --> L1[Layer 1: Fuzzification]  
+    L1 --> L2[Layer 2: Rules/Firing]  
+    L2 --> L3[Layer 3: Normalization]  
+    L3 --> L4[Layer 4: Defuzzification]  
+    L4 --> O[Output]
+
+```
 
 ### **8.4 Uses**
 
@@ -369,14 +446,15 @@ CNNs utilize convolution operations to extract spatial features, enforcing local
 
 ### **9.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    Img\[Image\] \--\> Conv1\[Conv 3x3\]  
-    Conv1 \--\> Pool1\[Max Pool\]  
-    Pool1 \--\> Conv2\[Conv 3x3\]  
-    Conv2 \--\> FC\[Dense Layer\]  
-    FC \--\> Out\[Class\]  
-    style Conv1 fill:\#b2dfdb  
-    style Conv2 fill:\#b2dfdb
+    Img[Image] --> Conv1[Conv 3x3]  
+    Conv1 --> Pool1[Max Pool]  
+    Pool1 --> Conv2[Conv 3x3]  
+    Conv2 --> FC[Dense Layer]  
+    FC --> Out[Class]
+
+```
 
 ### **9.4 Uses**
 
@@ -420,17 +498,18 @@ RNNs maintain a hidden state vector that serves as a memory of previous inputs, 
 
 ### **10.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    x1((x1)) \--\> A1\[Cell\]  
-    x2((x2)) \--\> A2\[Cell\]  
-    x3((x3)) \--\> A3\[Cell\]  
-    h0\[h0\] \--\> A1  
-    A1 \--\>|h1| A2  
-    A2 \--\>|h2| A3  
-    A3 \--\>|h3| Out  
-    style A1 fill:\#ffecb3  
-    style A2 fill:\#ffecb3  
-    style A3 fill:\#ffecb3
+    x1((x1)) --> A1[Cell]  
+    x2((x2)) --> A2[Cell]  
+    x3((x3)) --> A3[Cell]  
+
+    h0[h0] --> A1  
+    A1 -->|h1| A2  
+    A2 -->|h2| A3  
+    A3 -->|h3| Out
+
+```
 
 ### **10.4 Uses**
 
@@ -464,14 +543,15 @@ GANs consist of a Generator attempting to fool a Discriminator.
 
 ### **11.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    Z\[Noise z\] \--\> G\[Generator\]  
-    G \--\> Fake\[Fake Data\]  
-    Real\[Real Data\] \--\> D\[Discriminator\]  
-    Fake \--\> D  
-    D \--\> Out{Real or Fake?}  
-    style G fill:\#c8e6c9  
-    style D fill:\#ffcdd2
+    Z[Noise z] --> G[Generator]  
+    G --> Fake[Fake Data]  
+    Real[Real Data] --> D[Discriminator]  
+    Fake --> D  
+    D --> Out{Real or Fake?}
+
+```
 
 ### **11.4 Uses**
 
@@ -508,14 +588,16 @@ Transformers rely on the Attention mechanism to weigh the importance of differen
 
 ### **12.3 Architecture Diagram**
 
+```mermaid
 graph TD  
-    Input \--\> Embed\[Embedding \+ PosEnc\]  
-    Embed \--\> Attn\[Multi-Head Attention\]  
-    Attn \--\> Norm1\[Add & Norm\]  
-    Norm1 \--\> FF\[Feed Forward\]  
-    FF \--\> Norm2\[Add & Norm\]  
-    Norm2 \--\> Out\[Output\]  
-    style Attn fill:\#e1f5fe
+    Input --> Embed[Embedding + PosEnc]  
+    Embed --> Attn[Multi-Head Attention]  
+    Attn --> Norm1[Add & Norm]  
+    Norm1 --> FF[Feed Forward]  
+    FF --> Norm2[Add & Norm]  
+    Norm2 --> Out[Output]
+
+```
 
 ### **12.4 Uses**
 
@@ -547,12 +629,13 @@ SNNs use discrete spikes for communication, mimicking the brain's energy efficie
 
 ### **13.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    Input \--\>|Current| N1\[LIF Neuron\]  
-    N1 \--\>|Spike Train| N2\[LIF Neuron\]  
-    N2 \--\>|Spike Train| Out\[Output\]  
-    style N1 fill:\#cfd8dc  
-    style N2 fill:\#cfd8dc
+    Input -->|Current| N1[LIF Neuron]  
+    N1 -->|Spike Train| N2[LIF Neuron]  
+    N2 -->|Spike Train| Out[Output]
+
+```
 
 ### **13.4 Uses**
 
@@ -584,15 +667,18 @@ GNNs operate on non-Euclidean graph data. Nodes aggregate "messages" (features) 
 
 ### **14.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    N1((Node A)) \--- N2((Node B))  
-    N2 \--- N3((Node C))  
-    N1 \--- N3  
-    subgraph Message\_Passing  
-    N2 \-.-\>|Update| N1  
-    N3 \-.-\>|Update| N1  
-    end  
-    style N1 fill:\#80cbc4
+    N1((Node A)) --- N2((Node B))  
+    N2 --- N3((Node C))  
+    N1 --- N3  
+
+    subgraph Message_Passing  
+        N2 -.->|Update| N1  
+        N3 -.->|Update| N1  
+    end
+
+```
 
 ### **14.4 Uses**
 
@@ -625,11 +711,13 @@ KANs place learnable activation functions (B-Splines) on edges instead of weight
 
 ### **15.3 Architecture Diagram**
 
+```mermaid
 graph LR  
-    x1 \--\>|Spline phi1| S1((Sum))  
-    x2 \--\>|Spline phi2| S1  
-    S1 \--\> Out  
-    style S1 fill:\#e1bee7
+    x1 -->|Spline phi1| S1((Sum))  
+    x2 -->|Spline phi2| S1  
+    S1 --> Out
+
+```
 
 ### **15.4 Uses**
 
