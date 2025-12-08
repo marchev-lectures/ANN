@@ -171,7 +171,7 @@ model = models.Sequential()
 
 model.compile(optimizer='adam',  
               loss='sparse_categorical_crossentropy',  
-              metrics=\['accuracy'\])
+              metrics=['accuracy'])
 ```
 
 ## **3. Radial Basis Function Networks (RBF)**
@@ -637,7 +637,7 @@ class DBN(torch.nn.Module):
         super(DBN, self).__init__()  
         self.rbms =  
         for i in range(len(layers_sizes) - 1):  
-            rbm = RBM(layers_sizes\[i\], layers_sizes\[i+1\])  
+            rbm = RBM(layers_sizes[i], layers_sizes[i+1])  
             self.rbms.append(rbm)  
       
     def pretrain(self, input_data, epochs, lr):  
@@ -727,7 +727,7 @@ from gmdhpy.gmdh import Regressor
 # ref_functions=('quadratic',): Uses quadratic polynomials  
 model = Regressor(ref_functions=('quadratic',),  
                   criterion_type='validate',  
-                  feature_names=\['x1', 'x2', 'x3'\],  
+                  feature_names=['x1', 'x2', 'x3'],  
                   admix_features=True, # Allow skip connections  
                   n_jobs=-1) # Parallel processing
 
@@ -954,7 +954,7 @@ class RNNClassifier(nn.Module):
         out, _ = self.lstm(x, (h0, c0))  
           
         # Decode the hidden state of the last time step  
-        out = self.fc(out\[:, -1, :\])  
+        out = self.fc(out[:, -1, :])  
         return out
 ```
 
@@ -1168,7 +1168,7 @@ class SpikingNet(nn.Module):
         spk2_rec = # Record output spikes  
           
         for step in range(x.size(0)):  
-            cur1 = self.fc1(x\[step\])  
+            cur1 = self.fc1(x[step])  
             spk1, mem1 = self.lif1(cur1, mem1)  
               
             cur2 = self.fc2(spk1)  
@@ -1299,7 +1299,7 @@ import torch
 model = KAN(width=, grid=5, k=3, seed=42)
 
 # Create synthetic dataset: y = exp(sin(pi*x1) + x2^2)  
-f = lambda x: torch.exp(torch.sin(torch.pi*x\[:,\]) + x\[:,\]**2)  
+f = lambda x: torch.exp(torch.sin(torch.pi*x[:,]) + x[:,]**2)  
 dataset = create_dataset(f, n_var=2)
 
 # Train using LBFGS (Second-order optimizer preferred for splines)  
