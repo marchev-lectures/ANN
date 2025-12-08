@@ -53,32 +53,34 @@ The performance of an MLP is heavily dependent on hyperparameters that control t
 
 ### **2.3 Architecture Diagram**
 
-Code snippet
-
+```mermaid
 graph LR  
     subgraph Input  
-    x1((x1))  
-    x2((x2))  
-    x3((x3))  
+        x1((x1))  
+        x2((x2))  
     end  
-    subgraph Hidden\_Layer\_1  
-    h11((h1))  
-    h12((h2))  
-    h13((h3))  
-    h14((h4))  
+
+    subgraph Hidden  
+        h1((h1))  
+        h2((h2))  
+        h3((h3))  
     end  
-    subgraph Hidden\_Layer\_2  
-    h21((h1))  
-    h22((h2))  
-    end  
+
     subgraph Output  
-    y1((y1))  
+        y1((y1))  
     end  
-    x1 & x2 & x3 \--\> h11 & h12 & h13 & h14  
-    h11 & h12 & h13 & h14 \--\> h21 & h22  
-    h21 & h22 \--\> y1  
-    style Input fill:\#e1f5fe  
-    style Output fill:\#fff3e0
+
+    x1 --> h1  
+    x1 --> h2  
+    x1 --> h3  
+    x2 --> h1  
+    x2 --> h2  
+    x2 --> h3  
+
+    h1 --> y1  
+    h2 --> y1  
+    h3 --> y1  
+```
 
 ### **2.4 Uses**
 
@@ -91,84 +93,87 @@ graph LR
 
 Scikit-learn is ideal for baseline models on CPU. It uses the MLPClassifier or MLPRegressor.
 
-Python
+```python
 
-from sklearn.neural\_network import MLPClassifier  
+from sklearn.neural_network import MLPClassifier  
 from sklearn.preprocessing import StandardScaler  
-from sklearn.datasets import make\_classification  
-from sklearn.model\_selection import train\_test\_split
+from sklearn.datasets import make_classification  
+from sklearn.model_selection import train_test_split
 
-\# Data preparation is critical for MLPs  
-X, y \= make\_classification(n\_samples=1000, n\_features=20, random\_state=1)  
-X\_train, X\_test, y\_train, y\_test \= train\_test\_split(X, y, stratify=y)  
-scaler \= StandardScaler()  
-X\_train\_scaled \= scaler.fit\_transform(X\_train)  
-X\_test\_scaled \= scaler.transform(X\_test)
+# Data preparation is critical for MLPs  
+X, y = make_classification(n_samples=1000, n_features=20, random_state=1)  
+X_train, X_test, y_train, y_test = train_test_split(X, y, stratify=y)  
+scaler = StandardScaler()  
+X_train_scaled = scaler.fit_transform(X_train)  
+X_test_scaled = scaler.transform(X_test)
 
-\# MLP implementation  
-\# hidden\_layer\_sizes=(100, 50): Two layers with 100 and 50 neurons  
-\# solver='adam': Stochastic gradient-based optimizer  
-\# alpha=1e-5: L2 regularization term  
-mlp \= MLPClassifier(hidden\_layer\_sizes=(100, 50), max\_iter=300,   
+# MLP implementation  
+# hidden_layer_sizes=(100, 50): Two layers with 100 and 50 neurons  
+# solver='adam': Stochastic gradient-based optimizer  
+# alpha=1e-5: L2 regularization term  
+mlp = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=300,   
                     alpha=1e-5, solver='adam', verbose=10,   
-                    random\_state=1, learning\_rate\_init=0.001)  
-mlp.fit(X\_train\_scaled, y\_train)  
-print(f"Test Accuracy: {mlp.score(X\_test\_scaled, y\_test)}")
+                    random_state=1, learning_rate_init=0.001)  
+mlp.fit(X_train_scaled, y_train)  
+print(f"Test Accuracy: {mlp.score(X_test_scaled, y_test)}")
+```
 
 #### **PyTorch**
 
 PyTorch offers granular control over the computation graph.3
 
-Python
+```python
 
 import torch  
 import torch.nn as nn  
 import torch.optim as optim
 
 class FeedForwardNN(nn.Module):  
-    def \_\_init\_\_(self, input\_size, hidden\_size, num\_classes):  
-        super(FeedForwardNN, self).\_\_init\_\_()  
-        self.network \= nn.Sequential(  
-            nn.Linear(input\_size, hidden\_size),  
-            nn.BatchNorm1d(hidden\_size),  \# Stabilize training  
+    def __init__(self, input_size, hidden_size, num_classes):  
+        super(FeedForwardNN, self).__init__()  
+        self.network = nn.Sequential(  
+            nn.Linear(input_size, hidden_size),  
+            nn.BatchNorm1d(hidden_size),  # Stabilize training  
             nn.ReLU(),  
-            nn.Dropout(0.5),              \# Regularization  
-            nn.Linear(hidden\_size, hidden\_size // 2),  
+            nn.Dropout(0.5),              # Regularization  
+            nn.Linear(hidden_size, hidden_size // 2),  
             nn.ReLU(),  
-            nn.Linear(hidden\_size // 2, num\_classes)  
+            nn.Linear(hidden_size // 2, num_classes)  
         )  
           
     def forward(self, x):  
         return self.network(x)
 
-\# Training setup  
-model \= FeedForwardNN(input\_size=20, hidden\_size=100, num\_classes=2)  
-criterion \= nn.CrossEntropyLoss()  
-optimizer \= optim.Adam(model.parameters(), lr=0.001)
+# Training setup  
+model = FeedForwardNN(input_size=20, hidden_size=100, num_classes=2)  
+criterion = nn.CrossEntropyLoss()  
+optimizer = optim.Adam(model.parameters(), lr=0.001)
 
-\# Dummy training loop  
-data \= torch.randn(64, 20) \# Batch of 64  
-target \= torch.randint(0, 2, (64,))  
-optimizer.zero\_grad()  
-output \= model(data)  
-loss \= criterion(output, target)  
+# Dummy training loop  
+data = torch.randn(64, 20) # Batch of 64  
+target = torch.randint(0, 2, (64,))  
+optimizer.zero_grad()  
+output = model(data)  
+loss = criterion(output, target)  
 loss.backward()  
 optimizer.step()
+```
 
 #### **TensorFlow/Keras**
 
 Keras provides a high-level API for rapid prototyping.4
 
-Python
+```python
 
 import tensorflow as tf  
 from tensorflow.keras import layers, models
 
-model \= models.Sequential()
+model = models.Sequential()
 
 model.compile(optimizer='adam',  
-              loss='sparse\_categorical\_crossentropy',  
+              loss='sparse_categorical_crossentropy',  
               metrics=\['accuracy'\])
+```
 
 ## ---
 
@@ -186,7 +191,7 @@ $$\\phi(x) \= \\exp\\left( \-\\frac{||x \- \\mu||^2}{2\\sigma^2} \\right)$$
 
 Here, $\\mu$ is the center (prototype) and $\\sigma$ controls the width (receptive field). The output is a linear combination of these activations:
 
-$$y \= \\sum\_{i=1}^N w\_i \\phi\_i(x)$$
+$$y \= \\sum_{i=1}^N w\\_i \\phi\_i(x)$$
 
 ### **3.2 Tuning Mechanisms**
 
@@ -198,19 +203,19 @@ The "Three-Phase" learning strategy is often employed, distinguishing RBFs from 
 
 ### **3.3 Architecture Diagram**
 
-Code snippet
-
+```mermaid
 graph LR  
-    I\[Input Vector x\] \--\> |Euclidean Dist| H1((RBF 1\<br\>Center μ1))  
-    I \--\> |Euclidean Dist| H2((RBF 2\<br\>Center μ2))  
-    I \--\> |Euclidean Dist| H3((RBF 3\<br\>Center μ3))  
-    H1 \--\> |Weight w1| S  
-    H2 \--\> |Weight w2| S  
-    H3 \--\> |Weight w3| S  
-    S \--\> O\[Output y\]  
-    style H1 fill:\#ffe0b2  
-    style H2 fill:\#ffe0b2  
-    style H3 fill:\#ffe0b2
+    I[Input x] -->|Dist| H1((Gaussian 1))  
+    I -->|Dist| H2((Gaussian 2))  
+    I -->|Dist| H3((Gaussian 3))  
+
+    H1 -->|w1| S((Sum))  
+    H2 -->|w2| S  
+    H3 -->|w3| S  
+
+    S --> O[Output]
+
+```
 
 ### **3.4 Uses**
 
@@ -223,92 +228,95 @@ graph LR
 
 Since PyTorch lacks a native RBF layer, we implement a custom module. The RBFLayer computes the Gaussian kernel distance.5
 
-Python
+```python
 
 import torch  
 import torch.nn as nn
 
 class RBFLayer(nn.Module):  
-    def \_\_init\_\_(self, in\_features, num\_centers, gamma=1.0):  
-        super(RBFLayer, self).\_\_init\_\_()  
-        self.in\_features \= in\_features  
-        self.num\_centers \= num\_centers  
-        self.gamma \= gamma  
+    def __init__(self, in_features, num_centers, gamma=1.0):  
+        super(RBFLayer, self).__init__()  
+        self.in_features = in_features  
+        self.num_centers = num_centers  
+        self.gamma = gamma  
           
-        \# Centers are parameters that can be learned or initialized  
-        self.centers \= nn.Parameter(torch.Tensor(num\_centers, in\_features))  
-        nn.init.normal\_(self.centers, 0, 1) \# Initialize randomly
+        # Centers are parameters that can be learned or initialized  
+        self.centers = nn.Parameter(torch.Tensor(num_centers, in_features))  
+        nn.init.normal_(self.centers, 0, 1) # Initialize randomly
 
     def forward(self, x):  
-        \# x shape: (batch\_size, in\_features)  
-        \# centers shape: (num\_centers, in\_features)  
+        # x shape: (batch_size, in_features)  
+        # centers shape: (num_centers, in_features)  
           
-        \# Broadcasting to compute pairwise distance  
-        \# Result shape: (batch\_size, num\_centers)  
-        x\_expanded \= x.unsqueeze(1)   
-        c\_expanded \= self.centers.unsqueeze(0)  
+        # Broadcasting to compute pairwise distance  
+        # Result shape: (batch_size, num_centers)  
+        x_expanded = x.unsqueeze(1)   
+        c_expanded = self.centers.unsqueeze(0)  
           
-        \# Squared Euclidean distance  
-        dist\_sq \= (x\_expanded \- c\_expanded).pow(2).sum(-1)  
+        # Squared Euclidean distance  
+        dist_sq = (x_expanded - c_expanded).pow(2).sum(-1)  
           
-        \# Gaussian activation  
-        return torch.exp(-self.gamma \* dist\_sq)
+        # Gaussian activation  
+        return torch.exp(-self.gamma * dist_sq)
 
 class RBFNetwork(nn.Module):  
-    def \_\_init\_\_(self, in\_dim, num\_centers, out\_dim):  
-        super(RBFNetwork, self).\_\_init\_\_()  
-        self.rbf \= RBFLayer(in\_dim, num\_centers)  
-        self.linear \= nn.Linear(num\_centers, out\_dim)  
+    def __init__(self, in_dim, num_centers, out_dim):  
+        super(RBFNetwork, self).__init__()  
+        self.rbf = RBFLayer(in_dim, num_centers)  
+        self.linear = nn.Linear(num_centers, out_dim)  
           
     def forward(self, x):  
-        features \= self.rbf(x)  
+        features = self.rbf(x)  
         return self.linear(features)
+```
 
 #### **TensorFlow/Keras**
 
 Similarly, in Keras, we subclass the Layer object.8
 
-Python
+```python
 
 import tensorflow as tf  
 from tensorflow.keras.layers import Layer
 
 class RBFLayer(Layer):  
-    def \_\_init\_\_(self, units, gamma, \*\*kwargs):  
-        super(RBFLayer, self).\_\_init\_\_(\*\*kwargs)  
-        self.units \= units  
-        self.gamma \= gamma
+    def __init__(self, units, gamma, **kwargs):  
+        super(RBFLayer, self).__init__(**kwargs)  
+        self.units = units  
+        self.gamma = gamma
 
-    def build(self, input\_shape):  
-        self.centers \= self.add\_weight(name='centers',  
-                                       shape=(self.units, input\_shape),  
+    def build(self, input_shape):  
+        self.centers = self.add_weight(name='centers',  
+                                       shape=(self.units, input_shape),  
                                        initializer='uniform',  
                                        trainable=True)  
-        super(RBFLayer, self).build(input\_shape)
+        super(RBFLayer, self).build(input_shape)
 
     def call(self, inputs):  
-        \# inputs: (batch, features) \-\> (batch, 1, features)  
-        \# centers: (units, features) \-\> (1, units, features)  
-        diff \= tf.expand\_dims(inputs, 1) \- tf.expand\_dims(self.centers, 0)  
-        l2 \= tf.reduce\_sum(tf.square(diff), axis=-1)  
-        return tf.exp(-self.gamma \* l2)
+        # inputs: (batch, features) -> (batch, 1, features)  
+        # centers: (units, features) -> (1, units, features)  
+        diff = tf.expand_dims(inputs, 1) - tf.expand_dims(self.centers, 0)  
+        l2 = tf.reduce_sum(tf.square(diff), axis=-1)  
+        return tf.exp(-self.gamma * l2)
+```
 
 #### **Scikit-learn**
 
 Scikit-learn uses RBFSampler to approximate the feature map of an RBF kernel, allowing a linear classifier to act like an RBF network.5
 
-Python
+```python
 
-from sklearn.kernel\_approximation import RBFSampler  
-from sklearn.linear\_model import SGDClassifier
+from sklearn.kernel_approximation import RBFSampler  
+from sklearn.linear_model import SGDClassifier
 
-\# Project data into higher dimensional space (Monte Carlo approximation)  
-rbf\_feature \= RBFSampler(gamma=1, random\_state=1, n\_components=100)  
-X\_features \= rbf\_feature.fit\_transform(X\_train)
+# Project data into higher dimensional space (Monte Carlo approximation)  
+rbf_feature = RBFSampler(gamma=1, random_state=1, n_components=100)  
+X_features = rbf_feature.fit_transform(X_train)
 
-\# Linearly separate in the new space  
-clf \= SGDClassifier(max\_iter=100)  
-clf.fit(X\_features, y\_train)
+# Linearly separate in the new space  
+clf = SGDClassifier(max_iter=100)  
+clf.fit(X_features, y_train)
+```
 
 ## ---
 
@@ -335,87 +343,119 @@ The core mechanism is the "Winner-Takes-All" principle. For every input vector $
 * **Learning Rate Decay ($\\eta(t)$):** Must decay over time. High initial rates allow global ordering (unfolding the map), while low final rates allow fine-tuning (minimizing quantization error).  
 * **Neighborhood Radius ($\\sigma(t)$):** Must also decay. It starts large (covering half the map) to establish broad structures and shrinks to 1 (only the BMU updates) to refine local details.10
 
-### **4.3 Uses**
+
+
+
+
+### **4.3 Architecture**
+```mermaid
+graph TD
+    subgraph Input_Space
+        I[Input Vector]
+    end
+
+    subgraph Lattice_Grid
+        N1((N)) --- N2((N)) --- N3((N))
+        N4((N)) --- N5((BMU)) --- N6((N))
+        N7((N)) --- N8((N)) --- N9((N))
+    end
+
+    I -.->|Competes| N1
+    I -.->|Competes| N2
+    I -.->|Competes| N3
+    I -.->|Competes| N4
+    I -.->|Competes| N5
+    I -.->|Competes| N6
+    I -.->|Competes| N7
+    I -.->|Competes| N8
+    I -.->|Competes| N9
+
+```
+
+### **4.4 Uses**
 
 * **General:** Dimensionality reduction (similar to PCA/t-SNE but creates a discrete map), data visualization, clustering.  
 * **Specific:** Detecting regime shifts in financial data, color quantization, and anomaly detection (inputs with high quantization error are outliers).12
 
-### **4.4 Implementation**
+### **4.5 Implementation**
 
 #### **Python (MiniSom)**
 
 The minisom library is the standard Python implementation.10
 
-Python
+```python
 
 from minisom import MiniSom  
 import numpy as np
 
-\# Data: Random colors  
-data \= np.random.rand(100, 3) 
+# Data: Random colors  
+data = np.random.rand(100, 3) 
 
-\# Initialization: 6x6 grid, input dim 3  
-\# sigma=0.5: spread of neighborhood  
-\# learning\_rate=0.5: initial adaptation speed  
-som \= MiniSom(6, 6, 3, sigma=0.5, learning\_rate=0.5)
+# Initialization: 6x6 grid, input dim 3  
+# sigma=0.5: spread of neighborhood  
+# learning_rate=0.5: initial adaptation speed  
+som = MiniSom(6, 6, 3, sigma=0.5, learning_rate=0.5)
 
-\# Initialize weights to match principal components of data (speeds up convergence)  
-som.pca\_weights\_init(data)
+# Initialize weights to match principal components of data (speeds up convergence)  
+som.pca_weights_init(data)
 
-\# Train  
-som.train(data, 1000) \# 1000 iterations
+# Train  
+som.train(data, 1000) # 1000 iterations
 
-\# Visualization: Distance map (U-Matrix)  
-\# Darker areas mean neurons are close (clusters), light areas mean boundaries  
+# Visualization: Distance map (U-Matrix)  
+# Darker areas mean neurons are close (clusters), light areas mean boundaries  
 import matplotlib.pyplot as plt  
-plt.pcolor(som.distance\_map().T, cmap='bone\_r')   
+plt.pcolor(som.distance_map().T, cmap='bone_r')   
 plt.colorbar()  
 plt.show()
+```
 
 #### **Scikit-learn Ecosystem**
 
 Using sklearn-som wrapper.11
 
-Python
+```python
 
-from sklearn\_som.som import SOM  
+from sklearn_som.som import SOM  
 from sklearn import datasets
 
-iris \= datasets.load\_iris()  
-iris\_data \= iris.data
+iris = datasets.load_iris()  
+iris_data = iris.data
 
-\# m=3, n=1: A 1D line of 3 neurons (simple clustering)  
-iris\_som \= SOM(m=3, n=1, dim=4)  
-iris\_som.fit(iris\_data)  
-predictions \= iris\_som.predict(iris\_data)
+# m=3, n=1: A 1D line of 3 neurons (simple clustering)  
+iris_som = SOM(m=3, n=1, dim=4)  
+iris_som.fit(iris_data)  
+predictions = iris_som.predict(iris_data)
+```
 
 #### **PyTorch**
 
 Implementing SOMs on GPU is beneficial for large datasets. This snippet calculates distances and updates weights using tensor operations.15
 
-Python
+```python
 
 import torch
 
 class TorchSOM(torch.nn.Module):  
-    def \_\_init\_\_(self, m, n, dim, n\_iter=100):  
-        super().\_\_init\_\_()  
-        self.m, self.n \= m, n  
-        self.dim \= dim  
-        self.weights \= torch.randn(m \* n, dim)  
-        self.n\_iter \= n\_iter
+    def __init__(self, m, n, dim, n_iter=100):  
+        super().__init__()  
+        self.m, self.n = m, n  
+        self.dim = dim  
+        self.weights = torch.randn(m * n, dim)  
+        self.n_iter = n_iter
 
     def forward(self, x):  
-        \# Calculate pairwise distance between input x and all weights  
-        \# x: (batch, dim), weights: (m\*n, dim)  
-        dists \= torch.cdist(x, self.weights)  
+        # Calculate pairwise distance between input x and all weights  
+        # x: (batch, dim), weights: (m*n, dim)  
+        dists = torch.cdist(x, self.weights)  
           
-        \# Find BMU indices (min distance)  
-        bmu\_indices \= torch.argmin(dists, dim=1)  
-        return bmu\_indices  
+        # Find BMU indices (min distance)  
+        bmu_indices = torch.argmin(dists, dim=1)  
+        return bmu_indices  
       
-    \# Note: Full training logic with neighborhood decay requires  
-    \# a custom training loop updating self.weights manually.
+    # Note: Full training logic with neighborhood decay requires  
+    # a custom training loop updating self.weights manually.
+```
 
 ## ---
 
@@ -451,20 +491,38 @@ Since we cannot compute the true gradient of the log-likelihood (which requires 
 
 ### **5.3 Architecture Diagram**
 
-Code snippet
+```mermaid
+graph TD
+    x1[x1]
+    x2[x2]
+    x3[x3]
 
-graph TD  
-    subgraph Hidden  
-    H1((h1)) \--- H2((h2)) \--- H3((h3))  
-    end  
-    subgraph Visible  
-    V1((v1)) \--- V2((v2)) \--- V3((v3)) \--- V4((v4))  
-    end  
-    H1 \--- V1 & V2 & V3 & V4  
-    H2 \--- V1 & V2 & V3 & V4  
-    H3 \--- V1 & V2 & V3 & V4  
-    style Hidden fill:\#ef5350  
-    style Visible fill:\#42a5f5
+    L1N1(Poly 1)
+    L1N2(Poly 2)
+    L1N3(Poly 3)
+    L2N1(Poly 4)
+    L2N2(Poly 5)
+    Out(Output)
+
+    x1 --> L1N1
+    x2 --> L1N1
+    x3 --> L1N1
+
+    x2 --> L1N2
+    x3 --> L1N2
+
+    x1 --> L1N3
+    x3 --> L1N3
+
+    L1N1 --> L2N1
+    L1N2 --> L2N1
+
+    L1N2 --> L2N2
+    L1N3 --> L2N2
+
+    L2N1 --> Out
+
+```
 
 ### **5.4 Uses**
 
@@ -475,55 +533,56 @@ graph TD
 
 RBMs are rarely supported natively in modern libraries, requiring "from scratch" implementation.19
 
-Python
+```python
 
 import torch
 
 class RBM(torch.nn.Module):  
-    def \_\_init\_\_(self, n\_vis, n\_hid, k=1):  
-        super(RBM, self).\_\_init\_\_()  
-        self.W \= torch.randn(n\_hid, n\_vis) \* 0.01  
-        self.v\_bias \= torch.zeros(n\_vis)  
-        self.h\_bias \= torch.zeros(n\_hid)  
-        self.k \= k \# CD-k steps  
+    def __init__(self, n_vis, n_hid, k=1):  
+        super(RBM, self).__init__()  
+        self.W = torch.randn(n_hid, n_vis) * 0.01  
+        self.v_bias = torch.zeros(n_vis)  
+        self.h_bias = torch.zeros(n_hid)  
+        self.k = k # CD-k steps  
       
-    def sample\_h(self, v):  
-        \# Propagate visible \-\> hidden  
-        \# P(h=1|v) \= sigmoid(W\*v \+ c)  
-        activation \= torch.matmul(v, self.W.t()) \+ self.h\_bias  
-        prob \= torch.sigmoid(activation)  
+    def sample_h(self, v):  
+        # Propagate visible -> hidden  
+        # P(h=1|v) = sigmoid(W*v + c)  
+        activation = torch.matmul(v, self.W.t()) + self.h_bias  
+        prob = torch.sigmoid(activation)  
         return prob, torch.bernoulli(prob)  
       
-    def sample\_v(self, h):  
-        \# Propagate hidden \-\> visible  
-        \# P(v=1|h) \= sigmoid(W'\*h \+ b)  
-        activation \= torch.matmul(h, self.W) \+ self.v\_bias  
-        prob \= torch.sigmoid(activation)  
+    def sample_v(self, h):  
+        # Propagate hidden -> visible  
+        # P(v=1|h) = sigmoid(W'*h + b)  
+        activation = torch.matmul(h, self.W) + self.v_bias  
+        prob = torch.sigmoid(activation)  
         return prob, torch.bernoulli(prob)  
           
-    def contrastive\_divergence(self, v\_data):  
-        \# Positive phase  
-        p\_h0, h0 \= self.sample\_h(v\_data)  
+    def contrastive_divergence(self, v_data):  
+        # Positive phase  
+        p_h0, h0 = self.sample_h(v_data)  
           
-        \# Negative phase (Gibbs Sampling)  
-        hk \= h0  
-        for \_ in range(self.k):  
-            p\_vk, vk \= self.sample\_v(hk)  
-            p\_hk, hk \= self.sample\_h(vk)  
+        # Negative phase (Gibbs Sampling)  
+        hk = h0  
+        for _ in range(self.k):  
+            p_vk, vk = self.sample_v(hk)  
+            p_hk, hk = self.sample_h(vk)  
               
-        return v\_data, p\_h0, vk, p\_hk
+        return v_data, p_h0, vk, p_hk
 
-    def train\_step(self, v\_data, lr=0.01):  
-        v0, ph0, vk, phk \= self.contrastive\_divergence(v\_data)  
+    def train_step(self, v_data, lr=0.01):  
+        v0, ph0, vk, phk = self.contrastive_divergence(v_data)  
           
-        \# Approximate gradients  
-        \# \<vh\>\_data \- \<vh\>\_model  
-        positive\_grad \= torch.matmul(ph0.t(), v0)  
-        negative\_grad \= torch.matmul(phk.t(), vk)  
+        # Approximate gradients  
+        # <vh>_data - <vh>_model  
+        positive_grad = torch.matmul(ph0.t(), v0)  
+        negative_grad = torch.matmul(phk.t(), vk)  
           
-        self.W \+= lr \* (positive\_grad \- negative\_grad) / v\_data.size(0)  
-        self.v\_bias \+= lr \* torch.mean(v0 \- vk, dim=0)  
-        self.h\_bias \+= lr \* torch.mean(ph0 \- phk, dim=0)
+        self.W += lr * (positive_grad - negative_grad) / v_data.size(0)  
+        self.v_bias += lr * torch.mean(v0 - vk, dim=0)  
+        self.h_bias += lr * torch.mean(ph0 - phk, dim=0)
+```
 
 ## ---
 
@@ -548,40 +607,64 @@ This process effectively places the network weights in a "good basin of attracti
 * **Sparsity Target:** Adding a penalty to keep hidden unit activations close to 0 (sparse) forces the DBN to learn distinct, meaningful features rather than distributed noise.  
 * **Input Standardization:** Real-valued inputs (Gaussian-Bernoulli RBMs) require careful scaling (zero mean, unit variance).19
 
-### **6.3 Uses**
+### **6.3 Architecture**
+
+```mermaid
+graph TD
+    subgraph Hidden
+        H1((h1)) --- H2((h2))
+    end
+
+    subgraph Visible
+        V1((v1)) --- V2((v2)) --- V3((v3))
+    end
+
+    H1 --- V1
+    H1 --- V2
+    H1 --- V3
+
+    H2 --- V1
+    H2 --- V2
+    H2 --- V3
+
+```
+### **6.4 Uses**
 
 * **General:** Semi-supervised learning (utilizing large unlabeled datasets for pre-training), robust feature extraction.  
 * **Specific:** Generating digits (MNIST), collaborative filtering, and handling missing data (by Gibbs sampling the missing values).
 
-### **6.4 Implementation (PyTorch)**
+
+
+### **6.5 Implementation (PyTorch)**
 
 We typically wrap the RBM class defined above into a DBN class.21
 
-Python
+```python
 
 class DBN(torch.nn.Module):  
-    def \_\_init\_\_(self, layers\_sizes):  
-        super(DBN, self).\_\_init\_\_()  
-        self.rbms \=  
-        for i in range(len(layers\_sizes) \- 1):  
-            rbm \= RBM(layers\_sizes\[i\], layers\_sizes\[i+1\])  
+    def __init__(self, layers_sizes):  
+        super(DBN, self).__init__()  
+        self.rbms =  
+        for i in range(len(layers_sizes) - 1):  
+            rbm = RBM(layers_sizes\[i\], layers_sizes\[i+1\])  
             self.rbms.append(rbm)  
       
-    def pretrain(self, input\_data, epochs, lr):  
-        data \= input\_data  
+    def pretrain(self, input_data, epochs, lr):  
+        data = input_data  
         for i, rbm in enumerate(self.rbms):  
             print(f"Training Layer {i+1}")  
             for epoch in range(epochs):  
-                rbm.train\_step(data, lr)  
-            \# Transform data for next layer  
-            \_, data \= rbm.sample\_h(data)  
+                rbm.train_step(data, lr)  
+            # Transform data for next layer  
+            _, data = rbm.sample_h(data)  
               
     def forward(self, x):  
-        \# Acts as a feedforward pass after training  
+        # Acts as a feedforward pass after training  
         for rbm in self.rbms:  
-            probs, \_ \= rbm.sample\_h(x)  
-            x \= probs  
+            probs, _ = rbm.sample_h(x)  
+            x = probs  
         return x
+```
 
 ## ---
 
@@ -607,35 +690,65 @@ The Algorithm:
 * **External Criterion:** The metric used for selection (e.g., Regularity Criterion, Unbiasedness Criterion). This prevents overfitting by validating on unseen data at every layer.  
 * **Admixed Features:** Allowing original inputs to "skip" layers and be reintroduced in deeper layers improves performance for complex dependencies.23
 
-### **7.3 Uses**
+### **7.3 Architecture**
+
+```mermaid
+graph TD  
+    subgraph Layer_3_Top  
+        H3_1((h3_1)) --- H3_2((h3_2))  
+    end  
+
+    subgraph Layer_2  
+        H2_1((h2_1)) --> H3_1  
+        H2_1 --> H3_2  
+        H2_2((h2_2)) --> H3_1  
+        H2_2 --> H3_2  
+    end  
+
+    subgraph Layer_1  
+        H1_1((h1_1)) --> H2_1  
+        H1_1 --> H2_2  
+        H1_2((h1_2)) --> H2_1  
+        H1_2 --> H2_2  
+    end  
+
+    subgraph Visible  
+        V1((v)) --> H1_1  
+        V1 --> H1_2  
+    end
+
+```
+
+### **7.4 Uses**
 
 * **General:** Time-series forecasting, data mining on small, noisy datasets (where MLPs overfit).  
 * **Specific:** Recent works (2024-2025) apply GMDH to **Time Scale Control** (UTC forecasting) and **Model-Free Adaptive Control** for unknown nonlinear systems, citing its ability to eliminate distortions in quantized data.24
 
-### **7.4 Implementation (GmdhPy)**
+### **7.5 Implementation (GmdhPy)**
 
 GmdhPy provides a Scikit-learn compatible interface.22
 
-Python
+```python
 
-\# pip install gmdhpy  
+# pip install gmdhpy  
 from gmdhpy.gmdh import Regressor
 
-\# Initialize GMDH  
-\# criterion\_type='validate': Uses a validation set to select neurons  
-\# ref\_functions=('quadratic',): Uses quadratic polynomials  
-model \= Regressor(ref\_functions=('quadratic',),  
-                  criterion\_type='validate',  
-                  feature\_names=\['x1', 'x2', 'x3'\],  
-                  admix\_features=True, \# Allow skip connections  
-                  n\_jobs=-1) \# Parallel processing
+# Initialize GMDH  
+# criterion_type='validate': Uses a validation set to select neurons  
+# ref_functions=('quadratic',): Uses quadratic polynomials  
+model = Regressor(ref_functions=('quadratic',),  
+                  criterion_type='validate',  
+                  feature_names=\['x1', 'x2', 'x3'\],  
+                  admix_features=True, # Allow skip connections  
+                  n_jobs=-1) # Parallel processing
 
-\# Fit model (Training and Validation split happens internally or explicitly)  
-model.fit(X\_train, y\_train)
+# Fit model (Training and Validation split happens internally or explicitly)  
+model.fit(X_train, y_train)
 
-\# Predict  
-predictions \= model.predict(X\_test)  
-print(f"Selected Layers: {model.get\_best\_layer\_index()}")
+# Predict  
+predictions = model.predict(X_test)  
+print(f"Selected Layers: {model.get_best_layer_index()}")
+```
 
 ## ---
 
@@ -666,44 +779,56 @@ The architecture consists of 5 layers 27:
   * **Backward Pass:** Fix consequent parameters, optimize membership parameters ($c, \\sigma$) using **Gradient Descent**.  
 * **Grid Partitioning:** Standard ANFIS generates rules for all combinations of membership functions. For $M$ inputs with $P$ functions, this yields $P^M$ rules (Rule Explosion), limiting ANFIS to low-dimensional problems.
 
-### **8.3 Uses**
+### **8.3 Architecture**
+```mermaid
+graph LR  
+    I[Inputs] --> L1[Layer 1: Fuzzification]  
+    L1 --> L2[Layer 2: Rules/Firing]  
+    L2 --> L3[Layer 3: Normalization]  
+    L3 --> L4[Layer 4: Defuzzification]  
+    L4 --> O[Output]
+
+```
+
+### **8.4 Uses**
 
 * **General:** Control systems, decision support where "black box" models are unacceptable.  
 * **Specific:** **Medical Diagnosis** (e.g., tumor segmentation, predicting hospital length of stay) is a major application field. Recent 2024 studies utilized ANFIS to predict hospital Length of Stay (LOS) by interpreting demographic and diagnostic data with high explainability.28
 
-### **8.4 Implementation (PyTorch S-ANFIS)**
+### **8.5 Implementation (PyTorch S-ANFIS)**
 
 Using the sanfis library built on PyTorch.29
 
-Python
+```python
 
-\# pip install sanfis  
+# pip install sanfis  
 import torch  
 from sanfis import SANFIS
 
-\# Define Membership Functions  
-\# 2 Gaussian functions for each of the 3 input variables  
-membfuncs \= \[  
-    {'function': 'gaussian', 'n\_memb': 2},  
-    {'function': 'gaussian', 'n\_memb': 2},  
-    {'function': 'gaussian', 'n\_memb': 2}  
-\]
+# Define Membership Functions  
+# 2 Gaussian functions for each of the 3 input variables  
+membfuncs = [  
+    {'function': 'gaussian', 'n_memb': 2},  
+    {'function': 'gaussian', 'n_memb': 2},  
+    {'function': 'gaussian', 'n_memb': 2}  
+]
 
-\# Initialize model  
-\# n\_input=3, n\_output=1  
-model \= SANFIS(membfuncs, n\_input=3, n\_output=1)
+# Initialize model  
+# n_input=3, n_output=1  
+model = SANFIS(membfuncs, n_input=3, n_output=1)
 
-\# Optimization (using PyTorch standard tools)  
-optimizer \= torch.optim.Adam(model.parameters(), lr=0.01)  
-loss\_fn \= torch.nn.MSELoss()
+# Optimization (using PyTorch standard tools)  
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01)  
+loss_fn = torch.nn.MSELoss()
 
-\# Training Loop  
+# Training Loop  
 for epoch in range(100):  
-    pred \= model(X\_train\_tensor)  
-    loss \= loss\_fn(pred, y\_train\_tensor)  
-    optimizer.zero\_grad()  
+    pred = model(X_train_tensor)  
+    loss = loss_fn(pred, y_train_tensor)  
+    optimizer.zero_grad()  
     loss.backward()  
     optimizer.step()
+```
 
 ## ---
 
@@ -728,37 +853,50 @@ This operation drastically reduces parameters compared to MLPs.
 * **Pooling (Max/Avg):** Reduces spatial dimensions, providing invariance to small shifts.  
 * **Stride:** Controls the downsampling factor directly in the convolution layer.
 
-### **9.3 Uses**
+### **9.3 Architecture**
+
+```mermaid
+graph LR  
+    Img[Image] --> Conv1[Conv 3x3]  
+    Conv1 --> Pool1[Max Pool]  
+    Pool1 --> Conv2[Conv 3x3]  
+    Conv2 --> FC[Dense Layer]  
+    FC --> Out[Class]
+
+```
+
+### **9.4 Uses**
 
 * **General:** Computer Vision (Classification, Object Detection, Segmentation).  
 * **Specific:** Medical Imaging (detecting tumors in MRI), 1D-CNNs for time-series anomaly detection, and audio processing.
 
-### **9.4 Implementation (TensorFlow/Keras)**
+### **9.5 Implementation (TensorFlow/Keras)**
 
-Python
+```python
 
 import tensorflow as tf  
 from tensorflow.keras import layers, models
 
-def create\_cnn():  
-    model \= models.Sequential()  
-    \# Feature Extraction  
-    model.add(layers.Conv2D(32, (3, 3), activation='relu', input\_shape=(32, 32, 3)))  
+def create_cnn():  
+    model = models.Sequential()  
+    # Feature Extraction  
+    model.add(layers.Conv2D(32, (3, 3), activation='relu', input_shape=(32, 32, 3)))  
     model.add(layers.MaxPooling2D((2, 2)))  
     model.add(layers.Conv2D(64, (3, 3), activation='relu'))  
     model.add(layers.MaxPooling2D((2, 2)))  
     model.add(layers.Conv2D(64, (3, 3), activation='relu'))  
       
-    \# Classification Head  
+    # Classification Head  
     model.add(layers.Flatten())  
     model.add(layers.Dense(64, activation='relu'))  
-    model.add(layers.Dense(10)) \# 10 classes  
+    model.add(layers.Dense(10)) # 10 classes  
     return model
 
-cnn \= create\_cnn()  
+cnn = create_cnn()  
 cnn.compile(optimizer='adam',   
-            loss=tf.keras.losses.SparseCategoricalCrossentropy(from\_logits=True),  
-            metrics=\['accuracy'\])
+            loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),  
+            metrics=['accuracy'])
+```
 
 ## ---
 
@@ -785,43 +923,57 @@ This led to the **Long Short-Term Memory (LSTM)** unit. LSTMs introduce a **Cell
 * **Teacher Forcing:** During training, feed the ground truth token $y\_{t-1}$ as input for step $t$ instead of the model's own prediction. This stabilizes training but can lead to exposure bias.  
 * **Bidirectionality:** Processing sequence forwards and backwards simultaneously (BiLSTM) captures context from the future.
 
-### **10.3 Uses**
+### **10.3 Architecture**
+
+```mermaid
+graph LR  
+    x1((x1)) --> A1[Cell]  
+    x2((x2)) --> A2[Cell]  
+    x3((x3)) --> A3[Cell]  
+
+    h0[h0] --> A1  
+    A1 -->|h1| A2  
+    A2 -->|h2| A3  
+    A3 -->|h3| Out
+
+```
+### **10.4 Uses**
 
 * **General:** Natural Language Processing (NLP), Speech Recognition, Time Series Forecasting.  
 * **Specific:** DNA sequence analysis, handwriting recognition.
 
-### **10.4 Implementation (PyTorch LSTM)**
+### **10.5 Implementation (PyTorch LSTM)**
 
-Python
+```python
 
 import torch  
 import torch.nn as nn
 
 class RNNClassifier(nn.Module):  
-    def \_\_init\_\_(self, input\_size, hidden\_size, num\_layers, num\_classes):  
-        super(RNNClassifier, self).\_\_init\_\_()  
-        self.hidden\_size \= hidden\_size  
-        self.num\_layers \= num\_layers  
+    def __init__(self, input_size, hidden_size, num_layers, num_classes):  
+        super(RNNClassifier, self).__init__()  
+        self.hidden_size = hidden_size  
+        self.num_layers = num_layers  
           
-        \# LSTM Layer  
-        \# batch\_first=True: Input shape is (batch, seq, feature)  
-        self.lstm \= nn.LSTM(input\_size, hidden\_size, num\_layers, batch\_first=True)  
+        # LSTM Layer  
+        # batch_first=True: Input shape is (batch, seq, feature)  
+        self.lstm = nn.LSTM(input_size, hidden_size, num_layers, batch_first=True)  
           
-        \# Fully connected output  
-        self.fc \= nn.Linear(hidden\_size, num\_classes)  
+        # Fully connected output  
+        self.fc = nn.Linear(hidden_size, num_classes)  
           
     def forward(self, x):  
-        \# Initialize hidden and cell states  
-        h0 \= torch.zeros(self.num\_layers, x.size(0), self.hidden\_size).to(x.device)  
-        c0 \= torch.zeros(self.num\_layers, x.size(0), self.hidden\_size).to(x.device)  
+        # Initialize hidden and cell states  
+        h0 = torch.zeros(self.num_layers, x.size(0), self.hidden_size).to(x.device)  
+        c0 = torch.zeros(self.num_layers, x.size(0), self.hidden_size).to(x.device)  
           
-        \# Forward propagate LSTM  
-        out, \_ \= self.lstm(x, (h0, c0))  
+        # Forward propagate LSTM  
+        out, _ = self.lstm(x, (h0, c0))  
           
-        \# Decode the hidden state of the last time step  
-        out \= self.fc(out\[:, \-1, :\])  
+        # Decode the hidden state of the last time step  
+        out = self.fc(out\[:, -1, :\])  
         return out
-
+```
 ## ---
 
 **11\. Generative Adversarial Networks (GANs)**
@@ -844,52 +996,63 @@ Ideally, this converges to a **Nash Equilibrium** where $p\_{model} \= p\_{data}
 * **Leaky ReLU:** Essential in the Discriminator to allow gradients to flow even when units are inactive.  
 * **Different Learning Rates:** Often D requires a lower learning rate or more update steps ($k$ steps of D for 1 step of G).
 
-### **11.3 Uses**
+### **11.3 Architecture**
+
+```mermaid
+graph LR  
+    Z[Noise z] --> G[Generator]  
+    G --> Fake[Fake Data]  
+    Real[Real Data] --> D[Discriminator]  
+    Fake --> D  
+    D --> Out{Real or Fake?}
+
+```
+### **11.4 Uses**
 
 * **General:** Image synthesis, data augmentation.  
 * **Specific:** Super-resolution, style transfer, drug discovery (generating molecular structures).
 
-### **11.4 Implementation (PyTorch Loop)**
+### **11.5 Implementation (PyTorch Loop)**
 
-Python
+```python
 
-\# Simplified Training Loop  
-criterion \= nn.BCELoss()  
-\# Optimizers  
-opt\_d \= optim.Adam(D.parameters(), lr=0.0002, betas=(0.5, 0.999))  
-opt\_g \= optim.Adam(G.parameters(), lr=0.0002, betas=(0.5, 0.999))
+# Simplified Training Loop  
+criterion = nn.BCELoss()  
+# Optimizers  
+opt_d = optim.Adam(D.parameters(), lr=0.0002, betas=(0.5, 0.999))  
+opt_g = optim.Adam(G.parameters(), lr=0.0002, betas=(0.5, 0.999))
 
 for epoch in range(epochs):  
-    for real\_imgs, \_ in dataloader:  
+    for real_imgs, _ in dataloader:  
           
-        \# \--- Train Discriminator \---  
-        opt\_d.zero\_grad()  
+        # \--- Train Discriminator \---  
+        opt_d.zero_grad()  
           
-        \# Real Data  
-        label\_real \= torch.ones(batch\_size, 1) \* 0.9 \# Label smoothing  
-        output \= D(real\_imgs)  
-        loss\_d\_real \= criterion(output, label\_real)  
+        # Real Data  
+        label_real = torch.ones(batch_size, 1) * 0.9 # Label smoothing  
+        output = D(real_imgs)  
+        loss_d_real = criterion(output, label_real)  
           
-        \# Fake Data  
-        z \= torch.randn(batch\_size, latent\_dim)  
-        fake\_imgs \= G(z)  
-        label\_fake \= torch.zeros(batch\_size, 1)  
-        output \= D(fake\_imgs.detach()) \# Detach to stop gradient to G  
-        loss\_d\_fake \= criterion(output, label\_fake)  
+        # Fake Data  
+        z = torch.randn(batch_size, latent_dim)  
+        fake_imgs = G(z)  
+        label_fake = torch.zeros(batch_size, 1)  
+        output = D(fake_imgs.detach()) # Detach to stop gradient to G  
+        loss_d_fake = criterion(output, label_fake)  
           
-        loss\_d \= loss\_d\_real \+ loss\_d\_fake  
-        loss\_d.backward()  
-        opt\_d.step()
+        loss_d = loss_d_real + loss_d_fake  
+        loss_d.backward()  
+        opt_d.step()
 
-        \# \--- Train Generator \---  
-        opt\_g.zero\_grad()  
-        label\_gen \= torch.ones(batch\_size, 1) \# Trick D to think these are real  
-        output \= D(fake\_imgs)  
-        loss\_g \= criterion(output, label\_gen)  
+        # \--- Train Generator \---  
+        opt_g.zero_grad()  
+        label_gen = torch.ones(batch_size, 1) # Trick D to think these are real  
+        output = D(fake_imgs)  
+        loss_g = criterion(output, label_gen)  
           
-        loss\_g.backward()  
-        opt\_g.step()
-
+        loss_g.backward()  
+        opt_g.step()
+```
 ## ---
 
 **12\. Transformers**
@@ -913,35 +1076,48 @@ Learning Rate Warmup:
 2. Decay LR (Cosine or Linear) for the remainder.  
    This "warmup" allows the model to settle into a stable area of the loss landscape before taking large steps.32
 
-### **12.3 Uses**
+### **12.3 Architecture**
+
+```mermaid
+graph TD  
+    Input --> Embed[Embedding + PosEnc]  
+    Embed --> Attn[Multi-Head Attention]  
+    Attn --> Norm1[Add & Norm]  
+    Norm1 --> FF[Feed Forward]  
+    FF --> Norm2[Add & Norm]  
+    Norm2 --> Out[Output]
+
+```
+### **12.4 Uses**
 
 * **General:** NLP (BERT, GPT), Machine Translation.  
 * **Specific:** Vision Transformers (ViT) divide images into patches; AlphaFold uses transformers for protein structure prediction.
 
-### **12.4 Implementation (Hugging Face / PyTorch)**
+### **12.5 Implementation (Hugging Face / PyTorch)**
 
-Python
+```python
 
 from transformers import BertConfig, BertModel  
 import torch
 
-\# Configuration  
-config \= BertConfig(  
-    vocab\_size=30522,  
-    hidden\_size=768,  
-    num\_hidden\_layers=12,  
-    num\_attention\_heads=12,  
-    intermediate\_size=3072  
+# Configuration  
+config = BertConfig(  
+    vocab_size=30522,  
+    hidden_size=768,  
+    num_hidden_layers=12,  
+    num_attention_heads=12,  
+    intermediate_size=3072  
 )
 
-\# Initialize model from scratch  
-model \= BertModel(config)
+# Initialize model from scratch  
+model = BertModel(config)
 
-\# Dummy Input (Batch size 1, Sequence Length 10\)  
-inputs \= torch.randint(0, 30522, (1, 10))  
-outputs \= model(inputs)
+# Dummy Input (Batch size 1, Sequence Length 10\)  
+inputs = torch.randint(0, 30522, (1, 10))  
+outputs = model(inputs)
 
-\# outputs.last\_hidden\_state shape: (1, 10, 768\)
+# outputs.last_hidden_state shape: (1, 10, 768\)
+```
 
 ## ---
 
@@ -965,53 +1141,64 @@ The spike function is a Heaviside step function, which is non-differentiable (de
 * **Beta ($\\beta$):** The decay factor of the membrane potential per time step: $U\[t+1\] \= \\beta U\[t\] \+ (1-\\beta)I\[t\]$. Tuning $\\beta$ (typically 0.5-0.9) balances the neuron's "short-term memory." Lower $\\beta$ means faster forgetting.34  
 * **Time Steps:** Training requires unrolling the network over $T$ time steps (e.g., 25-100).
 
-### **13.3 Uses**
+### **13.3 Architecture**
+
+```mermaid
+graph LR  
+    Input -->|Current| N1[LIF Neuron]  
+    N1 -->|Spike Train| N2[LIF Neuron]  
+    N2 -->|Spike Train| Out[Output]
+
+```
+
+### **13.4 Uses**
 
 * **General:** Ultra-low power edge computing (neuromorphic hardware like Loihi).  
 * **Specific:** Event-based vision (processing camera data that records changes, not frames).
 
-### **13.4 Implementation (snnTorch)**
+### **13.5 Implementation (snnTorch)**
 
 snnTorch integrates SNN dynamics into PyTorch.35
 
-Python
+```python
 
-\# pip install snntorch  
+# pip install snntorch  
 import snntorch as snn  
 from snntorch import surrogate  
 import torch.nn as nn
 
 class SpikingNet(nn.Module):  
-    def \_\_init\_\_(self):  
-        super().\_\_init\_\_()  
-        \# Surge gradient: Fast Sigmoid  
-        spike\_grad \= surrogate.fast\_sigmoid(slope=25)  
+    def __init__(self):  
+        super().__init__()  
+        # Surge gradient: Fast Sigmoid  
+        spike_grad = surrogate.fast_sigmoid(slope=25)  
           
-        self.fc1 \= nn.Linear(784, 128)  
-        \# LIF Neuron Layer 1  
-        self.lif1 \= snn.Leaky(beta=0.5, spike\_grad=spike\_grad, init\_hidden=True)  
+        self.fc1 = nn.Linear(784, 128)  
+        # LIF Neuron Layer 1  
+        self.lif1 = snn.Leaky(beta=0.5, spike_grad=spike_grad, init_hidden=True)  
           
-        self.fc2 \= nn.Linear(128, 10)  
-        \# LIF Neuron Layer 2 (Output)  
-        self.lif2 \= snn.Leaky(beta=0.5, spike\_grad=spike\_grad, output=True, init\_hidden=True)
+        self.fc2 = nn.Linear(128, 10)  
+        # LIF Neuron Layer 2 (Output)  
+        self.lif2 = snn.Leaky(beta=0.5, spike_grad=spike_grad, output=True, init_hidden=True)
 
     def forward(self, x):  
-        \# x shape: (time\_steps, batch, features)  
-        mem1 \= self.lif1.init\_leaky()  
-        mem2 \= self.lif2.init\_leaky()  
+        # x shape: (time_steps, batch, features)  
+        mem1 = self.lif1.init_leaky()  
+        mem2 = self.lif2.init_leaky()  
           
-        spk2\_rec \= \# Record output spikes  
+        spk2_rec = # Record output spikes  
           
         for step in range(x.size(0)):  
-            cur1 \= self.fc1(x\[step\])  
-            spk1, mem1 \= self.lif1(cur1, mem1)  
+            cur1 = self.fc1(x\[step\])  
+            spk1, mem1 = self.lif1(cur1, mem1)  
               
-            cur2 \= self.fc2(spk1)  
-            spk2, mem2 \= self.lif2(cur2, mem2)  
+            cur2 = self.fc2(spk1)  
+            spk2, mem2 = self.lif2(cur2, mem2)  
               
-            spk2\_rec.append(spk2)  
+            spk2_rec.append(spk2)  
               
-        return torch.stack(spk2\_rec)
+        return torch.stack(spk2_rec)
+```
 
 ## ---
 
@@ -1031,41 +1218,57 @@ A unique challenge in GNNs is **Oversmoothing**. As the number of layers increas
 
 * **Solution:** Most GNNs are shallow (2-4 layers). For deeper networks, techniques like **DeepGAT** or residual connections are required to preserve node identity.38
 
-### **14.3 Uses**
+### **14.3 Architecture**
+
+```mermaid
+graph LR  
+    N1((Node A)) --- N2((Node B))  
+    N2 --- N3((Node C))  
+    N1 --- N3  
+
+    subgraph Message_Passing  
+        N2 -.->|Update| N1  
+        N3 -.->|Update| N1  
+    end
+
+```
+
+### **14.4 Uses**
 
 * **General:** Node classification, Link prediction.  
 * **Specific:** Drug discovery (predicting molecular properties), Social network analysis, Recommendation systems (Pinterest GraphSage).
 
-### **14.4 Implementation (PyTorch Geometric)**
+### **14.5 Implementation (PyTorch Geometric)**
 
 PyG is the standard library for GNNs.39
 
-Python
+```python
 
-\# pip install torch-geometric  
+# pip install torch-geometric  
 import torch  
-from torch\_geometric.nn import GCNConv  
+from torch_geometric.nn import GCNConv  
 import torch.nn.functional as F
 
 class GCN(torch.nn.Module):  
-    def \_\_init\_\_(self, num\_features, num\_classes):  
-        super().\_\_init\_\_()  
-        \# Two-layer GCN  
-        self.conv1 \= GCNConv(num\_features, 16)  
-        self.conv2 \= GCNConv(16, num\_classes)
+    def __init__(self, num_features, num_classes):  
+        super().__init__()  
+        # Two-layer GCN  
+        self.conv1 = GCNConv(num_features, 16)  
+        self.conv2 = GCNConv(16, num_classes)
 
     def forward(self, data):  
-        x, edge\_index \= data.x, data.edge\_index  
+        x, edge_index = data.x, data.edge_index  
           
-        \# Layer 1  
-        x \= self.conv1(x, edge\_index)  
-        x \= F.relu(x)  
-        x \= F.dropout(x, training=self.training)  
+        # Layer 1  
+        x = self.conv1(x, edge_index)  
+        x = F.relu(x)  
+        x = F.dropout(x, training=self.training)  
           
-        \# Layer 2  
-        x \= self.conv2(x, edge\_index)  
+        # Layer 2  
+        x = self.conv2(x, edge_index)  
           
-        return F.log\_softmax(x, dim=1)
+        return F.log_softmax(x, dim=1)
+```
 
 ## ---
 
@@ -1091,21 +1294,13 @@ KANs introduce unique hyperparameters:
 
 ### **15.3 Architecture Diagram**
 
-Code snippet
-
+```mermaid
 graph LR  
-    subgraph Input  
-    x1  
-    x2  
-    end  
-    subgraph Learnable\_Edges  
-    x1 \-- "Spline φ1(x)" \--\> S1  
-    x2 \-- "Spline φ2(x)" \--\> S1  
-    x1 \-- "Spline φ3(x)" \--\> S2  
-    x2 \-- "Spline φ4(x)" \--\> S2  
-    end  
-    S1 \--\> Out  
-    S2 \--\> Out
+    x1 -->|Spline phi1| S1((Sum))  
+    x2 -->|Spline phi2| S1  
+    S1 --> Out
+
+```
 
 ### **15.4 Uses**
 
@@ -1116,27 +1311,28 @@ graph LR
 
 The pykan library is the reference implementation.40
 
-Python
+```python
 
-\# pip install pykan  
+# pip install pykan  
 from kan import KAN  
 import torch
 
-\# Define KAN  
-\# width=: 2 inputs, 5 hidden neurons, 1 output  
-\# grid=5: Initial grid size  
-\# k=3: Cubic B-splines  
-model \= KAN(width=, grid=5, k=3, seed=42)
+# Define KAN  
+# width=: 2 inputs, 5 hidden neurons, 1 output  
+# grid=5: Initial grid size  
+# k=3: Cubic B-splines  
+model = KAN(width=, grid=5, k=3, seed=42)
 
-\# Create synthetic dataset: y \= exp(sin(pi\*x1) \+ x2^2)  
-f \= lambda x: torch.exp(torch.sin(torch.pi\*x\[:,\]) \+ x\[:,\]\*\*2)  
-dataset \= create\_dataset(f, n\_var=2)
+# Create synthetic dataset: y = exp(sin(pi*x1) + x2^2)  
+f = lambda x: torch.exp(torch.sin(torch.pi*x\[:,\]) + x\[:,\]**2)  
+dataset = create_dataset(f, n_var=2)
 
-\# Train using LBFGS (Second-order optimizer preferred for splines)  
+# Train using LBFGS (Second-order optimizer preferred for splines)  
 model.train(dataset, opt="LBFGS", steps=20, lamb=0.01)
 
-\# Plot the learned activation functions  
+# Plot the learned activation functions  
 model.plot()
+```
 
 ## ---
 
