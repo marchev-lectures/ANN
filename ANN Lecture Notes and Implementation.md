@@ -1,6 +1,6 @@
 # **Advanced Architectures in Neural Computing: From Perceptrons to Kolmogorov-Arnold Networks**
 
-## **1\. Introduction to Neural Architecture Evolution**
+## **1. Introduction to Neural Architecture Evolution**
 
 The trajectory of Artificial Neural Networks (ANNs) represents one of the most significant intellectual developments in modern computer science. From the early, rigid logic of the perceptron to the fluid, self-organizing dynamics of Kolmogorov-Arnold Networks, the field has evolved not merely by adding layers, but by fundamentally rethinking how mathematical functions can be approximated, optimized, and generalized.
 
@@ -19,9 +19,8 @@ To navigate this "zoo" of architectures, it is helpful to categorize them based 
 3. **Topological/Structured:** (CNN, GNN, SOM) The architecture imposes strict constraints on connectivity to reflect the geometry of the input data (grids, graphs, or manifolds).  
 4. **Hybrid/Logic-Based:** (Neuro-Fuzzy) Systems that attempt to merge symbolic reasoning with sub-symbolic distributed representations.
 
-## ---
 
-**2\. Feedforward Neural Networks (Multilayer Perceptrons)**
+## **2. Feedforward Neural Networks (Multilayer Perceptrons)**
 
 ### **2.1 Theoretical Foundations: The Universal Approximator**
 
@@ -175,9 +174,7 @@ model.compile(optimizer='adam',
               metrics=\['accuracy'\])
 ```
 
-## ---
-
-**3\. Radial Basis Function Networks (RBF)**
+## **3. Radial Basis Function Networks (RBF)**
 
 ### **3.1 Theoretical Foundations: Local vs. Global**
 
@@ -318,9 +315,7 @@ clf = SGDClassifier(max_iter=100)
 clf.fit(X_features, y_train)
 ```
 
-## ---
-
-**4\. Self-Organizing Maps (SOM)**
+## **4. Self-Organizing Maps (SOM)**
 
 ### **4.1 Theoretical Foundations: Competitive Learning**
 
@@ -339,7 +334,7 @@ The core mechanism is the "Winner-Takes-All" principle. For every input vector $
 
 ### **4.2 Tuning Mechanisms**
 
-* **Grid Topology:** Rectangular or Hexagonal. Hexagonal provides more neighbors (6 vs 4\) and smoother maps.  
+* **Grid Topology:** Rectangular or Hexagonal. Hexagonal provides more neighbors (6 vs 4) and smoother maps.  
 * **Learning Rate Decay ($\\eta(t)$):** Must decay over time. High initial rates allow global ordering (unfolding the map), while low final rates allow fine-tuning (minimizing quantization error).  
 * **Neighborhood Radius ($\\sigma(t)$):** Must also decay. It starts large (covering half the map) to establish broad structures and shrinks to 1 (only the BMU updates) to refine local details.10
 
@@ -457,9 +452,7 @@ class TorchSOM(torch.nn.Module):
     # a custom training loop updating self.weights manually.
 ```
 
-## ---
-
-**5\. Boltzmann Machines**
+## **5. Boltzmann Machines**
 
 ### **5.1 Theoretical Foundations: Energy-Based Models**
 
@@ -584,9 +577,7 @@ class RBM(torch.nn.Module):
         self.h_bias += lr * torch.mean(ph0 - phk, dim=0)
 ```
 
-## ---
-
-**6\. Deep Belief Networks (DBN)**
+## **6. Deep Belief Networks (DBN)**
 
 ### **6.1 Theoretical Foundations: Greedy Layer-Wise Learning**
 
@@ -666,9 +657,7 @@ class DBN(torch.nn.Module):
         return x
 ```
 
-## ---
-
-**7\. Group Method of Data Handling (GMDH)**
+## **7. Group Method of Data Handling (GMDH)**
 
 ### **7.1 Theoretical Foundations: Self-Organizing Polynomials**
 
@@ -750,9 +739,7 @@ predictions = model.predict(X_test)
 print(f"Selected Layers: {model.get_best_layer_index()}")
 ```
 
-## ---
-
-**8\. Neuro-Fuzzy Systems (ANFIS)**
+## **8. Neuro-Fuzzy Systems (ANFIS)**
 
 ### **8.1 Theoretical Foundations: Interpretable AI**
 
@@ -762,7 +749,7 @@ ANFIS maps inputs to outputs using If-Then rules. For example:
 If Speed is High and Distance is Short, Then Brake is Hard.  
 The architecture consists of 5 layers 27:
 
-1. Fuzzification: Input variables are converted to membership values (0 to 1\) using functions like Gaussians.
+1. Fuzzification: Input variables are converted to membership values (0 to 1( using functions like Gaussians.
 
    $$\\mu\_{A}(x) \= \\exp\\left(-\\frac{(x-c)^2}{2\\sigma^2}\\right)$$  
 2. Product Layer: Computes the firing strength of rules (AND logic).
@@ -830,9 +817,7 @@ for epoch in range(100):
     optimizer.step()
 ```
 
-## ---
-
-**9\. Convolutional Neural Networks (CNN)**
+## **9. Convolutional Neural Networks (CNN)**
 
 ### **9.1 Theoretical Foundations: Inductive Bias**
 
@@ -898,9 +883,7 @@ cnn.compile(optimizer='adam',
             metrics=['accuracy'])
 ```
 
-## ---
-
-**10\. Recurrent Neural Networks (RNN)**
+## **10. Recurrent Neural Networks (RNN)**
 
 ### **10.1 Theoretical Foundations: Dynamical Systems**
 
@@ -974,9 +957,8 @@ class RNNClassifier(nn.Module):
         out = self.fc(out\[:, -1, :\])  
         return out
 ```
-## ---
 
-**11\. Generative Adversarial Networks (GANs)**
+## **11. Generative Adversarial Networks (GANs)**
 
 ### **11.1 Theoretical Foundations: Game Theory**
 
@@ -1053,9 +1035,7 @@ for epoch in range(epochs):
         loss_g.backward()  
         opt_g.step()
 ```
-## ---
-
-**12\. Transformers**
+## **12. Transformers**
 
 ### **12.1 Theoretical Foundations: Attention is All You Need**
 
@@ -1088,6 +1068,7 @@ graph TD
     Norm2 --> Out[Output]
 
 ```
+
 ### **12.4 Uses**
 
 * **General:** NLP (BERT, GPT), Machine Translation.  
@@ -1112,16 +1093,14 @@ config = BertConfig(
 # Initialize model from scratch  
 model = BertModel(config)
 
-# Dummy Input (Batch size 1, Sequence Length 10\)  
+# Dummy Input (Batch size 1, Sequence Length 10(  
 inputs = torch.randint(0, 30522, (1, 10))  
 outputs = model(inputs)
 
-# outputs.last_hidden_state shape: (1, 10, 768\)
+# outputs.last_hidden_state shape: (1, 10, 768(
 ```
 
-## ---
-
-**13\. Spiking Neural Networks (SNN)**
+## **13. Spiking Neural Networks (SNN)**
 
 ### **13.1 Theoretical Foundations: Neuromorphic Computing**
 
@@ -1200,9 +1179,7 @@ class SpikingNet(nn.Module):
         return torch.stack(spk2_rec)
 ```
 
-## ---
-
-**14\. Graph Neural Networks (GNN)**
+## **14. Graph Neural Networks (GNN)**
 
 ### **14.1 Theoretical Foundations: Non-Euclidean Deep Learning**
 
@@ -1270,9 +1247,7 @@ class GCN(torch.nn.Module):
         return F.log_softmax(x, dim=1)
 ```
 
-## ---
-
-**15\. Kolmogorov-Arnold Networks (KAN)**
+## **15. Kolmogorov-Arnold Networks (KAN)**
 
 ### **15.1 Theoretical Foundations: Learnable Activations**
 
@@ -1334,9 +1309,7 @@ model.train(dataset, opt="LBFGS", steps=20, lamb=0.01)
 model.plot()
 ```
 
-## ---
-
-**16\. Final Comparison Table**
+## **16. Final Comparison Table**
 
 | Architecture | Primary Computation | Activation Location | Training Method | Best Use Case | Key Limitation |
 | :---- | :---- | :---- | :---- | :---- | :---- |
