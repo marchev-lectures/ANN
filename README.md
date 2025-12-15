@@ -9,8 +9,7 @@
 **Приложения:**  
 * [Case study: Crypto currency prediction with backpropagation](ModelingComplexSystems-ANNCryptocurrencies.ipynb)  
 * [Case study: Synthesis of tabular data using GAN](GAN_sim_data.ipynb)  
-* [Case study: CNN for image classification - part 1](1_aisolvers-images-class-data-prep.ipynb)  
-* [Case study: CNN for image classification - part 2](2_aisolvers-images-class-modeling.ipynb)  
+* Case study: CNN for image classification: [part 1](1_aisolvers-images-class-data-prep.ipynb), [part 2](2_aisolvers-images-class-modeling.ipynb)  
 
 **Книги и публикации:**  
 * [Neural Networks for Time Series Forecasting with R](https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link)  
