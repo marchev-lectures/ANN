@@ -11,20 +11,6 @@
 * [Case study: Synthesis of tabular data using GAN](GAN_sim_data.ipynb)  
 * Case study: CNN for image classification: [part 1](1_aisolvers-images-class-data-prep.ipynb), [part 2](2_aisolvers-images-class-modeling.ipynb)  
 
-**Книги и публикации:**  
-* [Neural Networks for Time Series Forecasting with R](https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link)  
-* [Neural Networks from Scratch in Python](https://drive.google.com/file/d/1WNINCGnErIYGzbq-LOIO3SzUKHOW3rzu/view?usp=drive_link)  
-* [Machine Learning Yearning](https://drive.google.com/file/d/1XfzOQmP6ajN1qG1Pw74Z4puOg36WdABM/view?usp=sharing)
-* [Deep learning illustrated](https://drive.google.com/file/d/15nMWBKmEdOqKyJUZgB9KvgVqDnK1sEdA/view?usp=sharing)
-* [SNN & NeuCube paper](https://www.sciencedirect.com/science/article/pii/S0893608014000070),  [NeuCube](https://kedri.aut.ac.nz/research-groups/neucube)  
-
-**Видео**  
-* [Плейлист](https://youtube.com/playlist?list=PLX9ryRl9v7BAhjQ0bEoKJB5ctSUh0vs5g&si=9FPlrEL5914x-QRk)
-
-**Други материали:**  
-* [Feature engineering](feature_engineering_new.slides.html)
-* [Онагледяване на структурата на ANN](https://alexlenail.me/NN-SVG/index.html)  
-
 **Задания:**  
 * [Задание Bug Brain](https://basaga.org/basaga_files/bugbrain/index.html)
 * [Демонстрация ZeitunTS](https://drive.google.com/file/d/1pxEb_zXNg1orppWO9i-mGC01gYk4jOlF/view?usp=drive_link), данни: [BG40](https://drive.google.com/file/d/1ADBty60P21sAm9qF6-Xx910sNdO05NBX/view?usp=drive_link) [Norway GDP](https://drive.google.com/file/d/1cD3ke3LowQNWNhx5s4AIZNl4ylQNkIC8/view?usp=drive_link)  
@@ -36,3 +22,16 @@
 * [Задание Back-propagation с множествен вход](https://basaga.org/basaga_files/backprop-demo/backprop-demo-multiple-values.html)
 * [Демонстрация GAN](https://poloclub.github.io/ganlab/)
 
+**Книги и публикации:**  
+* [Neural Networks for Time Series Forecasting with R](https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link)  
+* [Neural Networks from Scratch in Python](https://drive.google.com/file/d/1WNINCGnErIYGzbq-LOIO3SzUKHOW3rzu/view?usp=drive_link)  
+* [Machine Learning Yearning](https://drive.google.com/file/d/1XfzOQmP6ajN1qG1Pw74Z4puOg36WdABM/view?usp=sharing)
+* [Deep learning illustrated](https://drive.google.com/file/d/15nMWBKmEdOqKyJUZgB9KvgVqDnK1sEdA/view?usp=sharing)
+* [SNN & NeuCube paper](https://www.sciencedirect.com/science/article/pii/S0893608014000070),  [NeuCube](https://kedri.aut.ac.nz/research-groups/neucube)  
+
+**Видео**  
+* [Плейлист](https://youtube.com/playlist?list=PLX9ryRl9v7BAhjQ0bEoKJB5ctSUh0vs5g&si=9FPlrEL5914x-QRk)
+
+**Други материали:**  
+* [Онагледяване на структурата на ANN](https://alexlenail.me/NN-SVG/index.html)
+* [Feature engineering](feature_engineering_new.slides.html)  
