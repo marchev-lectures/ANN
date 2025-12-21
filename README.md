@@ -27,7 +27,8 @@
 * [Neural Networks from Scratch in Python](https://drive.google.com/file/d/1WNINCGnErIYGzbq-LOIO3SzUKHOW3rzu/view?usp=drive_link)  
 * [Machine Learning Yearning](https://drive.google.com/file/d/1XfzOQmP6ajN1qG1Pw74Z4puOg36WdABM/view?usp=sharing)
 * [Deep learning illustrated](https://drive.google.com/file/d/15nMWBKmEdOqKyJUZgB9KvgVqDnK1sEdA/view?usp=sharing)
-* [SNN & NeuCube paper](https://www.sciencedirect.com/science/article/pii/S0893608014000070),  [NeuCube](https://kedri.aut.ac.nz/research-groups/neucube)  
+* [SNN & NeuCube paper](https://www.sciencedirect.com/science/article/pii/S0893608014000070),  [NeuCube](https://kedri.aut.ac.nz/research-groups/neucube)
+* [Guide to AI](https://drive.google.com/file/d/1p9YEBe_wVpCCjaocSCy-5SDZOqDUaaix/view?usp=sharing)  
 
 **Видео**  
 * [Плейлист](https://youtube.com/playlist?list=PLX9ryRl9v7BAhjQ0bEoKJB5ctSUh0vs5g&si=9FPlrEL5914x-QRk)
