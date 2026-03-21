@@ -36,4 +36,5 @@
 
 **Други материали:**  
 * [Онагледяване на структурата на ANN](https://alexlenail.me/NN-SVG/index.html)
-* [Feature engineering](feature_engineering_new.slides.html)  
+* [Feature engineering](feature_engineering_new.slides.html)
+* [NanoGPT](https://github.com/karpathy/nanoGPT)  
