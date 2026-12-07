@@ -74,7 +74,7 @@ extra:
     year: auto            # текущата година или фиксирана година на изданието
     edition: "1-во издание"
     issn: "…"
-    doi: "10.5281/zenodo.…"
+    doi: "10.5281/zenodo.…"   # concept DOI от Zenodo (всички версии)
     license: "MIT"
 ```
 

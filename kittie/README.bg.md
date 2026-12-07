@@ -66,7 +66,13 @@ Pages — на **български** или **английски**.
 `./main.sh init --orcid 0000-…` създава `CITATION.cff` и `.zenodo.json`.
 Свържете хранилището в [zenodo.org](https://zenodo.org) (*Log in with GitHub →
 GitHub → включете хранилището*) — всяко **GitHub Release** получава безплатен
-постоянен **DOI**. DOI и ISSN се попълват в `mkdocs.yml` → `extra.publication`.
+постоянен **DOI**. Всяко издание получава собствен **DOI на версията**, а Zenodo
+създава и един **concept DOI** за всички версии, който винаги сочи към
+последната — него сложете в сайта. Намира се на страницата на записа в Zenodo,
+дясната колона, раздел *Versions*: „Cite all versions? You can cite all versions
+by using the DOI …“ (обикновено е с единица по-малък от DOI на първата версия).
+Concept DOI и ISSN се попълват в `mkdocs.yml` → `extra.publication` и в
+`CITATION.cff`; показват се в долния край на всяка страница.
 
 ## Обновяване на Kittie в съществуващ курс
 

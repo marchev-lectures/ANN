@@ -86,8 +86,14 @@ published on the course website; students get a short **Help** page instead.
 repository*) and `.zenodo.json`. Connect the repository on
 [zenodo.org](https://zenodo.org) (*Log in with GitHub → GitHub → switch the
 repository on*); every **GitHub Release** then gets a free, permanent **DOI**.
-Put the DOI (and an ISSN, if you register one) into `mkdocs.yml` →
-`extra.publication` — it appears in the citation box on the author page.
+Every release gets its own **version DOI**; Zenodo also creates one **concept
+DOI** for all versions, which always resolves to the latest — that is the one
+to put on the site. Find it on the Zenodo record page, right column, under
+*Versions*: “Cite all versions? You can cite all versions by using the DOI …”
+(it is usually the number just below the first version's DOI). Put the concept
+DOI (and an ISSN, if you register one) into `mkdocs.yml` → `extra.publication`
+and into `CITATION.cff` — it appears in the footer of every page and in the
+citation box.
 
 ## Updating Kittie in an existing course
 
