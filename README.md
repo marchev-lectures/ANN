@@ -1,6 +1,6 @@
 # Изкуствени невронни мрежи — учебни материали (А. Марчев)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943555.svg)](https://doi.org/10.5281/zenodo.24943555)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943554.svg)](https://doi.org/10.5281/zenodo.24943554)
 
 **Сайт:** https://marchev-lectures.github.io/ANN/
 

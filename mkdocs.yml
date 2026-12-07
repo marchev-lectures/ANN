@@ -102,7 +102,7 @@ extra:
     year: auto
     edition: ""
     issn: ""
-    doi: "10.5281/zenodo.24943555"
+    doi: "10.5281/zenodo.24943554"   # concept DOI (всички версии; сочи към последната)
     isbn: ""
     license: "MIT"
   # Ruffle (Flash емулатор на Rust): зарежда се само на страници с .swf.
