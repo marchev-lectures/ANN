@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build:
+    # the Kittie template repository itself is not published — only courses made from it
+    if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
