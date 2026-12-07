@@ -23,7 +23,7 @@
 * [Демонстрация GAN](https://poloclub.github.io/ganlab/) 
 
 **Екипни задания**  
-* [Задания](/assignments/README.md)  
+* [Задания](/assignments/README.md)    
 
 **Книги и публикации:**  
 * [Neural Networks for Time Series Forecasting with R](https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link)  
