@@ -95,23 +95,14 @@ DOI (and an ISSN, if you register one) into `mkdocs.yml` → `extra.publication`
 and into `CITATION.cff` — it appears in the footer of every page and in the
 citation box.
 
-## ISSN (Bulgaria)
+## Publishing and registration (ISSN, DOI)
 
-A course site can get an **ISSN** as a continuing online publication. In
-Bulgaria ISSNs are assigned **free of charge** by the **National ISSN Agency**
-at the National Library “St. St. Cyril and Methodius” (room 72, 88 Vasil Levski
-Blvd., Sofia 1037; e-mail **issn@nationallibrary.bg**):
-[information](https://www.nationallibrary.bg/www/uslug/%d0%bd%d0%b0%d1%86%d0%b8%d0%be%d0%bd%d0%b0%d0%bb%d0%bd%d0%b0-%d0%b0%d0%b3%d0%b5%d0%bd%d1%86%d0%b8%d1%8f-%d0%b7%d0%b0-issn/) ·
-[registration form](https://nationallibrary.bg/wp/wp-content/uploads/2017/04/formaISSN.doc).
-Send the form plus the publisher's registration (the EIK is enough for
-companies in the Commercial Register); assignment takes up to 5 working days.
-Online publications must already be live with at least 5 materials. Kittie
-covers the requirements: publisher and editors (`extra.publication`,
-`authors.yml`), place (city, country in every footer), a permanent title
-(`site_name`), publication dates (`date:` on catalog units), a stable URL and an
-archive (GitHub history + Zenodo versions). Then put the number into
-`extra.publication.issn`. Other countries: see your national ISSN centre at
-[issn.org](https://www.issn.org/).
+A course site is an online publication and can get an **ISSN** (free, from the
+national ISSN centre of the publisher's country) and a **DOI** (free, via
+Zenodo). The guide **“Publishing and registration”** (`guide/en/publishing.md`,
+opened from `./main.sh` → *Guide*) explains the general ISSN requirements for
+online resources and how Kittie meets them, the DOI steps, and gives Bulgaria
+as a worked example.
 
 ## Updating Kittie in an existing course
 

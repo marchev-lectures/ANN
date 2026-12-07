@@ -62,4 +62,5 @@
 - [Проектиране на учебна програма (карта)](designing-curricula.md)
 - [Провеждане на курс и постепенно отключване](running-a-course.md)
 - [Преподаване в клас и самостоятелна работа](teaching-modes.md)
+- [Публикуване и регистрация (ISSN, DOI)](publishing.md)
 - [Справочник за catalog.yml](catalog-reference.md)

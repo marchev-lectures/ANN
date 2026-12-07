@@ -38,4 +38,5 @@ site republishes in ~2 minutes.
 - [Designing a curriculum](designing-curricula.md)
 - [Running a course](running-a-course.md)
 - [Teaching and self-study](teaching-modes.md)
+- [Publishing and registration (ISSN, DOI)](publishing.md)
 - [catalog.yml reference](catalog-reference.md)

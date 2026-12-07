@@ -37,24 +37,6 @@ Publishing commits and pushes only if there are no errors.
   table and in the “How to cite” box.
 - **Help for learners:** `docs/help.md` (menu “Help”).
 
-## ISSN (Bulgaria)
-
-A course site can get an **ISSN** as a continuing online publication. In
-Bulgaria ISSNs are assigned **free of charge** by the **National ISSN Agency**
-at the National Library “St. St. Cyril and Methodius” (room 72, 88 Vasil Levski
-Blvd., Sofia 1037; e-mail **issn@nationallibrary.bg**):
-[information](https://www.nationallibrary.bg/www/uslug/%d0%bd%d0%b0%d1%86%d0%b8%d0%be%d0%bd%d0%b0%d0%bb%d0%bd%d0%b0-%d0%b0%d0%b3%d0%b5%d0%bd%d1%86%d0%b8%d1%8f-%d0%b7%d0%b0-issn/) ·
-[registration form](https://nationallibrary.bg/wp/wp-content/uploads/2017/04/formaISSN.doc).
-Send the form plus the publisher's registration (the EIK is enough for
-companies in the Commercial Register); assignment takes up to 5 working days.
-Online publications must already be live with at least 5 materials. Kittie
-covers the requirements: publisher and editors (`extra.publication`,
-`authors.yml`), place (city, country in every footer), a permanent title
-(`site_name`), publication dates (`date:` on catalog units), a stable URL and an
-archive (GitHub history + Zenodo versions). Then put the number into
-`extra.publication.issn`. Other countries: see your national ISSN centre at
-[issn.org](https://www.issn.org/).
-
 ## Running notebooks on GitHub
 
 Mark notebooks with `execute: true`, list the packages they need in

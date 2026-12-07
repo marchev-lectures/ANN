@@ -66,7 +66,7 @@ def stop_proc(name):
 
 
 GUIDE_ORDER = ["index", "workflow", "adding-units", "designing-curricula", "running-a-course",
-               "teaching-modes", "catalog-reference"]
+               "teaching-modes", "publishing", "catalog-reference"]
 GUIDE_CSS = """
 body{margin:0;font:16px/1.6 Roboto,system-ui,sans-serif;color:#222;background:#f4f5f9}
 .wrap{display:grid;grid-template-columns:16rem 1fr;max-width:1200px;margin:0 auto;gap:1.5rem;padding:1rem}
