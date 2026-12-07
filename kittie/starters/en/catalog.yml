@@ -25,7 +25,7 @@ types:
 
 # --- Units ------------------------------------------------------------------
 #  Required: id, title, type, level and (file OR url)
-#  Optional: topics, time, summary, goals, links, videos, related, hidden,
+#  Optional: topics, time, date, summary, goals, links, videos, related, hidden,
 #            template, execute, embed, page, width/height (Flash)
 units:
 

@@ -483,6 +483,8 @@ def _render_catalog(page, args) -> str:
         )
         topics = " ".join(f'<span class="topic">#{html.escape(t)}</span>' for t in (u.get("topics") or []))
         time_ = f'<span class="unit-time">⏱ {html.escape(str(u["time"]))}</span>' if u.get("time") else ""
+        if u.get("date"):
+            time_ += f' <span class="unit-time">📅 {html.escape(str(u["date"]))}</span>'
         out.append(
             f'<div class="unit-card" data-unit="{u["id"]}">'
             f'<div class="unit-card__head">{_type_chip(data, u)} {_lvl_badge(data, u)} {time_}<span class="done-mark" aria-hidden="true">✓</span></div>'
@@ -747,6 +749,7 @@ def on_page_context(context, page, config, nav, **kwargs):
         "level": lv.get("label", unit.get("level")),
         "color": lv.get("color", "#777"),
         "time": unit.get("time"),
+        "date": str(unit.get("date") or ""),
         "summary": unit.get("summary"),
         "goals": unit.get("goals") or [],
         "links": unit.get("links") or [],

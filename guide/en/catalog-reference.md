@@ -9,6 +9,7 @@
 | `file` / `url` | ✔ (one) | path under `docs/` (`.md`, `.ipynb`, `.pdf`, `.pptx`, `.swf`) or external address |
 | `topics` | | tags for search and the Tags page |
 | `time`, `summary`, `goals` | | shown in the info box |
+| `date` | | publication date, e.g. `2027-02-15` (📅 in the info box; needed for an ISSN of online publications) |
 | `links` | | extra links `[{title, url}]` |
 | `videos` | | YouTube/Vimeo videos embedded on the unit page |
 | `related` | | related units (shown both ways) |

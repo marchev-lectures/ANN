@@ -4,6 +4,7 @@
     <span class="type-chip">{{ u.type_icon }} {{ u.type }}</span>
     <span class="lvl-badge" style="--lvl:{{ u.color }}">{{ u.level }}</span>
     {% if u.time %}<span class="unit-time">⏱ {{ u.time }}</span>{% endif %}
+    {% if u.date %}<span class="unit-time">📅 {{ u.date }}</span>{% endif %}
     <span class="unit-box__context"></span>
     <label class="done-toggle" title="{{ config.extra.kittie_ui.done_title }}">
       <input type="checkbox" class="done-checkbox" data-unit="{{ u.id }}"> {{ config.extra.kittie_ui.done }}
