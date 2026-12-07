@@ -22,8 +22,8 @@
 * [Задание Back-propagation с множествен вход](https://basaga.org/basaga_files/backprop-demo/backprop-demo-multiple-values.html)
 * [Демонстрация GAN](https://poloclub.github.io/ganlab/) 
 
-**Екипни задания**
-*[Задания](/assignments/README.md)  
+**Екипни задания**  
+* [Задания](/assignments/README.md)  
 
 **Книги и публикации:**  
 * [Neural Networks for Time Series Forecasting with R](https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link)  
