@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Редактор на картата и учебните програми</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/editor.css">
+</head>
+<body>
+<header>
+  <strong>🧭 Редактор на картата</strong>
+  <span class="spacer"></span>
+  <span id="status"></span>
+  <button id="save" class="primary" title="Ctrl+S">💾 Запази</button>
+</header>
+<main>
+  <aside id="panel">
+    <h3>Учебна програма</h3>
+    <div class="row">
+      <select id="path-select" title="Програма за редактиране"></select>
+    </div>
+    <details id="new-path">
+      <summary>＋ Нова програма</summary>
+      <label>Идентификатор (латиница, напр. <code>vision</code>) <input id="new-id" placeholder="vision"></label>
+      <label>Заглавие <input id="new-title" placeholder="Компютърно зрение — от пикселите до CNN"></label>
+      <button id="create-path">Създай</button>
+    </details>
+    <div class="path-card">
+      <label>Заглавие <input id="title"></label>
+      <label>Описание (показва се под картата) <textarea id="description" rows="3"></textarea></label>
+      <div class="row">
+        <label>Цвят на пътя <input id="color" type="color"></label>
+        <label>Ниво <select id="level"></select></label>
+        <label>Ред <input id="order" type="number" min="1" style="width:4rem"></label>
+      </div>
+      <div class="hint" id="file-name"></div>
+    </div>
+    <h3>Модули и стъпки</h3>
+    <p class="hint">Редът на стъпките е редът на пътя (и на отключване). „Алтернатива“ превръща стъпката в избор.</p>
+    <div id="modules"></div>
+    <button id="add-module">＋ Нов модул</button>
+    <h3>Добави единица към програмата</h3>
+    <input id="unit-filter" placeholder="Търси в каталога…">
+    <select id="unit-select" size="8"></select>
+    <div class="row"><select id="target-module"></select></div>
+    <div class="row">
+      <button id="add-step">като стъпка</button>
+      <button id="add-optional">като допълнителна</button>
+    </div>
+    <h3>Скрити стрелки на програмата</h3>
+    <div id="hidden-edges" class="hint">няма</div>
+    <h3>Грешки</h3>
+    <div id="errors" class="hint">няма</div>
+  </aside>
+  <section id="stage">
+    <div id="toolbar">
+      <button id="arrow-mode" title="Кликнете единица-начало, после единица-край">➜ Стрелка</button>
+      <label class="chk"><input type="checkbox" id="focus-only" checked> Откроявай избраната програма</label>
+      <button id="auto" title="Нарежда всички единици по сходство (тема, вид, ниво, връзки)">✨ Подреди по сходство</button>
+      <button id="fit">⤢ Цялата карта</button>
+      <span class="hint">Влачете единиците · десен клик върху стрелка = изтриване · колелце = мащаб</span>
+    </div>
+    <div id="cy"></div>
+    <div id="legend" class="cmap-legend"></div>
+  </section>
+</main>
+<script src="/vendor/cytoscape.min.js"></script>
+<script src="/js/curriculum-map.js"></script>
+<script src="/static/editor.js"></script>
+</body>
+</html>

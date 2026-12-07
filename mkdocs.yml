@@ -1,0 +1,119 @@
+site_name: Изкуствени невронни мрежи
+site_description: Учебни материали на А. Марчев по изкуствени невронни мрежи
+site_author: А. Марчев
+site_url: https://marchev-lectures.github.io/ANN/
+repo_url: https://github.com/marchev-lectures/ANN
+repo_name: marchev-lectures/ANN
+edit_uri: edit/main/docs/
+copyright: Учебни материали на А. Марчев · MIT License
+
+# Навигацията се генерира автоматично от catalog.yml, paths/ и courses.yml
+# (виж hooks/catalog.py) — не я пишете ръчно тук.
+hooks:
+  - hooks/catalog.py
+
+# `mkdocs serve` презарежда при промяна и на тези файлове
+watch:
+  - catalog.yml
+  - courses.yml
+  - map.yml
+  - paths
+  - hooks
+  - overrides
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: bg
+  icon:
+    logo: material/brain
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: deep orange
+      toggle: {icon: material/weather-night, name: Тъмна тема}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: deep orange
+      toggle: {icon: material/weather-sunny, name: Светла тема}
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+plugins:
+  - search:
+      lang: [ru, en]       # няма български стемер; руският покрива кирилицата
+  - mkdocs-jupyter:
+      execute: false
+      include_source: true
+      ignore_h1_titles: true
+      include_requirejs: false
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds: {case: lower}
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra:
+  # Ruffle (Flash емулатор на Rust): зарежда се само на страници с .swf.
+  # За самостоятелно хостване сложете ruffle.js + .wasm в docs/assets/vendor/ruffle/
+  # и задайте: ruffle_url: assets/vendor/ruffle/ruffle.js
+  ruffle_url: https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.8.0/ruffle.js
+
+extra_css:
+  - assets/css/site.css
+
+extra_javascript:
+  - assets/js/mathjax-config.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+  - assets/vendor/cytoscape.min.js
+  - assets/js/progress.js
+  - assets/js/curriculum-map.js
+  - assets/js/present.js
+  - assets/js/pdf-preview.js
+  - assets/js/sidebar-toggle.js
+  - assets/js/flash-player.js
+
+not_in_nav: |
+  /lessons/html/
+
+validation:
+  omitted_files: info
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

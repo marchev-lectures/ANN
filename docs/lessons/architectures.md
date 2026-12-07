@@ -1,6 +1,6 @@
-# **Advanced Architectures in Neural Computing: From Perceptrons to Kolmogorov-Arnold Networks**
+# Advanced Architectures in Neural Computing: From Perceptrons to Kolmogorov-Arnold Networks
 
-## **1. Introduction to Neural Architecture Evolution**
+## 1. Introduction to Neural Architecture Evolution
 
 The trajectory of Artificial Neural Networks (ANNs) represents one of the most significant intellectual developments in modern computer science. From the early, rigid logic of the perceptron to the fluid, self-organizing dynamics of Kolmogorov-Arnold Networks, the field has evolved not merely by adding layers, but by fundamentally rethinking how mathematical functions can be approximated, optimized, and generalized.
 
@@ -10,7 +10,7 @@ We then traverse the era of inductive bias, where architectures like **CNNs** an
 
 Throughout this analysis, we will rigorously examine the theoretical underpinnings of each model, including their mathematical derivations and energy landscapes. We will dissect tuning mechanisms, distinguishing between heuristics and theoretically grounded hyperparameters. Crucially, we provide practical implementation strategies across the three dominant frameworks—**TensorFlow/Keras**, **PyTorch**, and **Scikit-learn**—ensuring that theoretical knowledge can be translated into production-grade systems.
 
-### **1.1 The Taxonomy of Neural Computation**
+### 1.1 The Taxonomy of Neural Computation
 
 To navigate this "zoo" of architectures, it is helpful to categorize them based on their computational graphs and learning paradigms:
 
@@ -20,37 +20,37 @@ To navigate this "zoo" of architectures, it is helpful to categorize them based 
 4. **Hybrid/Logic-Based:** (Neuro-Fuzzy) Systems that attempt to merge symbolic reasoning with sub-symbolic distributed representations.
 
 
-## **2. Feedforward Neural Networks (Multilayer Perceptrons)**
+## 2. Feedforward Neural Networks (Multilayer Perceptrons)
 
-### **2.1 Theoretical Foundations: The Universal Approximator**
+### 2.1 Theoretical Foundations: The Universal Approximator
 
-The Multilayer Perceptron (MLP) is the workhorse of deep learning. While often viewed simply as "stacked linear layers with non-linearities," its theoretical significance is grounded in the **Universal Approximation Theorem** (Cybenko, 1989; Hornik, 1991). The theorem posits that a feedforward network with a single hidden layer containing a finite number of neurons can approximate any continuous function $f: ^n \\to \\mathbb{R}^m$ to arbitrary precision, provided the activation function is non-constant, bounded, and continuous.
+The Multilayer Perceptron (MLP) is the workhorse of deep learning. While often viewed simply as "stacked linear layers with non-linearities," its theoretical significance is grounded in the **Universal Approximation Theorem** (Cybenko, 1989; Hornik, 1991). The theorem posits that a feedforward network with a single hidden layer containing a finite number of neurons can approximate any continuous function $f: \mathbb{R}^n \to \mathbb{R}^m$ to arbitrary precision, provided the activation function is non-constant, bounded, and continuous.
 
 This theorem shifts the problem of engineering from "Is it possible to model this?" to "Is it learnable?" and "Is it efficient?"
 
-Mathematically, a layer $l$ performs the affine transformation followed by a non-linear activation $\\sigma$:
+Mathematically, a layer $l$ performs the affine transformation followed by a non-linear activation $\sigma$:
 
-$$a^{(l)} \= \\sigma(W^{(l)} a^{(l-1)} \+ b^{(l)})$$
+$$a^{(l)} = \sigma(W^{(l)} a^{(l-1)} + b^{(l)})$$
 
-Where $W^{(l)}$ is the weight matrix and $b^{(l)}$ is the bias vector. The non-linearity $\\sigma$ is crucial; without it, a stack of any depth collapses into a single linear transformation $W' \= W^{(L)} \\dots W^{(1)}$.
+Where $W^{(l)}$ is the weight matrix and $b^{(l)}$ is the bias vector. The non-linearity $\sigma$ is crucial; without it, a stack of any depth collapses into a single linear transformation $W' = W^{(L)} \dots W^{(1)}$.
 
-#### **2.1.1 The Loss Landscape and Optimization**
+#### 2.1.1 The Loss Landscape and Optimization
 
-Training an MLP involves minimizing a non-convex loss function $L(\\theta)$. Early fears that gradient descent would get stuck in local minima have largely been assuaged by the understanding that in high-dimensional spaces, **saddle points** are far more common and problematic than local minima. Saddle points have zero gradients but are not optima, slowing down convergence.
+Training an MLP involves minimizing a non-convex loss function $L(\theta)$. Early fears that gradient descent would get stuck in local minima have largely been assuaged by the understanding that in high-dimensional spaces, **saddle points** are far more common and problematic than local minima. Saddle points have zero gradients but are not optima, slowing down convergence.
 
-### **2.2 Tuning Mechanisms and Hyperparameters**
+### 2.2 Tuning Mechanisms and Hyperparameters
 
 The performance of an MLP is heavily dependent on hyperparameters that control the optimization dynamics.
 
 * **Initialization (He vs. Xavier):**  
   * **Xavier (Glorot) Initialization** keeps the variance of activations constant across layers. It is ideal for Sigmoid/Tanh activations.  
-  * **He Initialization** is tailored for ReLU variants. It accounts for the fact that ReLU zeroes out half the inputs, requiring weights to be initialized with higher variance ($\\text{Var}(W) \= 2/n\_{in}$) to prevent signal decay.2  
+  * **He Initialization** is tailored for ReLU variants. It accounts for the fact that ReLU zeroes out half the inputs, requiring weights to be initialized with higher variance ($\text{Var}(W) = 2/n_{in}$) to prevent signal decay.2  
 * **Batch Normalization:**  
   * This technique normalizes layer inputs to have zero mean and unit variance. It smooths the optimization landscape, allowing for higher learning rates and reducing sensitivity to initialization.  
 * **Dropout:**  
   * During training, neurons are randomly "dropped" (set to zero) with probability $p$. This prevents co-adaptation of features, effectively training an ensemble of $2^N$ thinned networks, which acts as strong regularization against overfitting.
 
-### **2.3 Architecture Diagram**
+### 2.3 Architecture Diagram
 
 ```mermaid
 graph LR  
@@ -81,14 +81,14 @@ graph LR
     h3 --> y1  
 ```
 
-### **2.4 Uses**
+### 2.4 Uses
 
 * **General:** Regression on tabular data, classification of feature vectors.  
 * **Specific:** High-frequency trading (HFT) where latency is critical (shallow MLPs are fast), credit scoring models, and as the "projection head" in self-supervised learning frameworks like SimCLR.
 
-### **2.5 Implementation**
+### 2.5 Implementation
 
-#### **Scikit-learn**
+#### Scikit-learn
 
 Scikit-learn is ideal for baseline models on CPU. It uses the MLPClassifier or MLPRegressor.
 
@@ -117,7 +117,7 @@ mlp.fit(X_train_scaled, y_train)
 print(f"Test Accuracy: {mlp.score(X_test_scaled, y_test)}")
 ```
 
-#### **PyTorch**
+#### PyTorch
 
 PyTorch offers granular control over the computation graph.3
 
@@ -158,7 +158,7 @@ loss.backward()
 optimizer.step()
 ```
 
-#### **TensorFlow/Keras**
+#### TensorFlow/Keras
 
 Keras provides a high-level API for rapid prototyping.4
 
@@ -174,9 +174,9 @@ model.compile(optimizer='adam',
               metrics=['accuracy'])
 ```
 
-## **3. Radial Basis Function Networks (RBF)**
+## 3. Radial Basis Function Networks (RBF)
 
-### **3.1 Theoretical Foundations: Local vs. Global**
+### 3.1 Theoretical Foundations: Local vs. Global
 
 While MLPs construct global approximations using hyperplanes (sigmoids/ReLUs) that stretch across the entire input space, Radial Basis Function (RBF) networks adopt a **local** approach. They resemble a "lookup table" where learning involves memorizing prototypes and interpolating between them.5
 
@@ -184,21 +184,21 @@ While MLPs construct global approximations using hyperplanes (sigmoids/ReLUs) th
 
 The activation of an RBF neuron is given by:
 
-$$\\phi(x) \= \\exp\\left( \-\\frac{||x \- \\mu||^2}{2\\sigma^2} \\right)$$
+$$\phi(x) = \exp\left( -\frac{||x - \mu||^2}{2\sigma^2} \right)$$
 
-Here, $\\mu$ is the center (prototype) and $\\sigma$ controls the width (receptive field). The output is a linear combination of these activations:
+Here, $\mu$ is the center (prototype) and $\sigma$ controls the width (receptive field). The output is a linear combination of these activations:
 
-$$y \= \\sum_{i=1}^N w\\_i \\phi\_i(x)$$
+$$y = \sum_{i=1}^N w_i \phi_i(x)$$
 
-### **3.2 Tuning Mechanisms**
+### 3.2 Tuning Mechanisms
 
 The "Three-Phase" learning strategy is often employed, distinguishing RBFs from fully supervised MLPs:
 
-1. **Centers ($\\mu$):** Typically determined via unsupervised clustering (e.g., **K-Means**).6 This ensures centers are placed where data density is highest.  
-2. **Widths ($\\sigma$):** Can be set via heuristics (e.g., the average distance to the $k$ nearest neighbors). A small $\\sigma$ causes overfitting (memorization of single points), while a large $\\sigma$ causes underfitting (blurring of distinct classes).  
+1. **Centers ($\mu$):** Typically determined via unsupervised clustering (e.g., **K-Means**).6 This ensures centers are placed where data density is highest.  
+2. **Widths ($\sigma$):** Can be set via heuristics (e.g., the average distance to the $k$ nearest neighbors). A small $\sigma$ causes overfitting (memorization of single points), while a large $\sigma$ causes underfitting (blurring of distinct classes).  
 3. **Weights ($w$):** Solved via the pseudo-inverse (closed-form solution) or gradient descent (LMS algorithm).7
 
-### **3.3 Architecture Diagram**
+### 3.3 Architecture Diagram
 
 ```mermaid
 graph LR  
@@ -214,14 +214,14 @@ graph LR
 
 ```
 
-### **3.4 Uses**
+### 3.4 Uses
 
 * **General:** Interpolation of scattered data, function approximation.  
 * **Specific:** Control systems (where local stability is required), predicting chaotic time series (Mackey-Glass equation), and solving classification problems with closed decision boundaries (e.g., a cluster of "Class A" surrounded entirely by "Class B").8
 
-### **3.5 Implementation**
+### 3.5 Implementation
 
-#### **PyTorch (Custom Layer)**
+#### PyTorch (Custom Layer)
 
 Since PyTorch lacks a native RBF layer, we implement a custom module. The RBFLayer computes the Gaussian kernel distance.5
 
@@ -267,7 +267,7 @@ class RBFNetwork(nn.Module):
         return self.linear(features)
 ```
 
-#### **TensorFlow/Keras**
+#### TensorFlow/Keras
 
 Similarly, in Keras, we subclass the Layer object.8
 
@@ -297,7 +297,7 @@ class RBFLayer(Layer):
         return tf.exp(-self.gamma * l2)
 ```
 
-#### **Scikit-learn**
+#### Scikit-learn
 
 Scikit-learn uses RBFSampler to approximate the feature map of an RBF kernel, allowing a linear classifier to act like an RBF network.5
 
@@ -315,34 +315,34 @@ clf = SGDClassifier(max_iter=100)
 clf.fit(X_features, y_train)
 ```
 
-## **4. Self-Organizing Maps (SOM)**
+## 4. Self-Organizing Maps (SOM)
 
-### **4.1 Theoretical Foundations: Competitive Learning**
+### 4.1 Theoretical Foundations: Competitive Learning
 
 The Self-Organizing Map (SOM), or Kohonen Network, stands apart as an unsupervised learning algorithm that relies on **competitive learning** rather than error correction. Inspired by the topological arrangement of sensory cortices in the brain (e.g., the tonotopic map in the auditory cortex), SOMs project high-dimensional data onto a low-dimensional grid (usually 2D) while preserving topology.10
 
 The core mechanism is the "Winner-Takes-All" principle. For every input vector $x$:
 
-1. **Competition:** Every neuron $j$ in the grid computes its distance to $x$: $d\_j \= ||x \- w\_j||$.  
+1. **Competition:** Every neuron $j$ in the grid computes its distance to $x$: $d_j = ||x - w_j||$.  
 2. **Selection:** The neuron with the smallest distance is the **Best Matching Unit (BMU)**.  
 3. **Cooperation:** The BMU and its neighbors in the grid are updated.  
 4. Adaptation: Weights are pulled closer to $x$:
 
-   $$w\_j(t+1) \= w\_j(t) \+ \\eta(t) h(j, BMU) (x \- w\_j(t))$$
+   $$w_j(t+1) = w_j(t) + \eta(t) h(j, BMU) (x - w_j(t))$$
 
    Here, $h(j, BMU)$ is a neighborhood function (like a Gaussian) that decays with the distance on the grid, not the distance in the input space.11
 
-### **4.2 Tuning Mechanisms**
+### 4.2 Tuning Mechanisms
 
 * **Grid Topology:** Rectangular or Hexagonal. Hexagonal provides more neighbors (6 vs 4) and smoother maps.  
-* **Learning Rate Decay ($\\eta(t)$):** Must decay over time. High initial rates allow global ordering (unfolding the map), while low final rates allow fine-tuning (minimizing quantization error).  
-* **Neighborhood Radius ($\\sigma(t)$):** Must also decay. It starts large (covering half the map) to establish broad structures and shrinks to 1 (only the BMU updates) to refine local details.10
+* **Learning Rate Decay ($\eta(t)$):** Must decay over time. High initial rates allow global ordering (unfolding the map), while low final rates allow fine-tuning (minimizing quantization error).  
+* **Neighborhood Radius ($\sigma(t)$):** Must also decay. It starts large (covering half the map) to establish broad structures and shrinks to 1 (only the BMU updates) to refine local details.10
 
 
 
 
 
-### **4.3 Architecture**
+### 4.3 Architecture
 ```mermaid
 graph TD
     subgraph Input_Space
@@ -367,14 +367,14 @@ graph TD
 
 ```
 
-### **4.4 Uses**
+### 4.4 Uses
 
 * **General:** Dimensionality reduction (similar to PCA/t-SNE but creates a discrete map), data visualization, clustering.  
 * **Specific:** Detecting regime shifts in financial data, color quantization, and anomaly detection (inputs with high quantization error are outliers).12
 
-### **4.5 Implementation**
+### 4.5 Implementation
 
-#### **Python (MiniSom)**
+#### Python (MiniSom)
 
 The minisom library is the standard Python implementation.10
 
@@ -405,7 +405,7 @@ plt.colorbar()
 plt.show()
 ```
 
-#### **Scikit-learn Ecosystem**
+#### Scikit-learn Ecosystem
 
 Using sklearn-som wrapper.11
 
@@ -423,7 +423,7 @@ iris_som.fit(iris_data)
 predictions = iris_som.predict(iris_data)
 ```
 
-#### **PyTorch**
+#### PyTorch
 
 Implementing SOMs on GPU is beneficial for large datasets. This snippet calculates distances and updates weights using tensor operations.15
 
@@ -452,37 +452,37 @@ class TorchSOM(torch.nn.Module):
     # a custom training loop updating self.weights manually.
 ```
 
-## **5. Boltzmann Machines**
+## 5. Boltzmann Machines
 
-### **5.1 Theoretical Foundations: Energy-Based Models**
+### 5.1 Theoretical Foundations: Energy-Based Models
 
 Boltzmann Machines represent a shift from deterministic function approximation to stochastic generative modeling. Rooted in statistical mechanics, they define a probability distribution over the state of the system based on an **Energy Function** $E$.
 
 For a configuration of visible units $v$ and hidden units $h$, the energy is:
 
-$$E(v, h) \= \-v^T W h \- b^T v \- c^T h$$
+$$E(v, h) = -v^T W h - b^T v - c^T h$$
 
 The probability of this configuration is given by the Boltzmann distribution:
 
-$$P(v, h) \= \\frac{e^{-E(v, h)}}{Z}$$
+$$P(v, h) = \frac{e^{-E(v, h)}}{Z}$$
 
 Where $Z$ (the partition function) is the sum of exponentials of energies of all possible configurations. Calculating $Z$ is computationally intractable ($2^{N}$ terms), which led to the invention of the Restricted Boltzmann Machine (RBM).  
 In an RBM, connections exist only between visible and hidden layers (bipartite graph), not within layers. This conditional independence allows efficient sampling:
 
-$$P(h\_j=1 | v) \= \\sigma(W\_{\\cdot j}^T v \+ c\_j)$$
+$$P(h_j=1 | v) = \sigma(W_{\cdot j}^T v + c_j)$$
 
-$$P(v\_i=1 | h) \= \\sigma(W\_{i \\cdot} h \+ b\_i)$$
+$$P(v_i=1 | h) = \sigma(W_{i \cdot} h + b_i)$$
 
-### **5.2 Tuning Mechanisms: Contrastive Divergence**
+### 5.2 Tuning Mechanisms: Contrastive Divergence
 
 Since we cannot compute the true gradient of the log-likelihood (which requires $Z$), we use **Contrastive Divergence (CD-k)**.17 This approximates the gradient by running a Gibbs sampling chain for only $k$ steps (often $k=1$).
 
-* **Positive Phase:** Clamp data vector $v$ on visible units, compute hidden probabilities, sample $h$. Calculate correlation $\\langle v\_i h\_j \\rangle\_{data}$.  
-* **Negative Phase:** Reconstruct $v'$ from $h$, then resample $h'$. Calculate correlation $\\langle v'\_i h'\_j \\rangle\_{model}$.  
-* **Weight Update:** $\\Delta W \= \\eta (\\langle v h \\rangle\_{data} \- \\langle v' h' \\rangle\_{model})$.  
-* **Tuning:** The learning rate $\\eta$ must be small. Momentum is crucial. As training progresses, $k$ can be increased to improve the approximation of the model distribution.
+* **Positive Phase:** Clamp data vector $v$ on visible units, compute hidden probabilities, sample $h$. Calculate correlation $\langle v_i h_j \rangle_{data}$.  
+* **Negative Phase:** Reconstruct $v'$ from $h$, then resample $h'$. Calculate correlation $\langle v'_i h'_j \rangle_{model}$.  
+* **Weight Update:** $\Delta W = \eta (\langle v h \rangle_{data} - \langle v' h' \rangle_{model})$.  
+* **Tuning:** The learning rate $\eta$ must be small. Momentum is crucial. As training progresses, $k$ can be increased to improve the approximation of the model distribution.
 
-### **5.3 Architecture Diagram**
+### 5.3 Architecture Diagram
 
 ```mermaid
 graph TD
@@ -517,12 +517,12 @@ graph TD
 
 ```
 
-### **5.4 Uses**
+### 5.4 Uses
 
 * **General:** Unsupervised feature learning, dimensionality reduction, recommender systems (Collaborative Filtering).  
 * **Specific:** Modeling binary data (e.g., Ising models in physics), initializing Deep Belief Networks.
 
-### **5.5 Implementation (PyTorch)**
+### 5.5 Implementation (PyTorch)
 
 RBMs are rarely supported natively in modern libraries, requiring "from scratch" implementation.19
 
@@ -577,28 +577,28 @@ class RBM(torch.nn.Module):
         self.h_bias += lr * torch.mean(ph0 - phk, dim=0)
 ```
 
-## **6. Deep Belief Networks (DBN)**
+## 6. Deep Belief Networks (DBN)
 
-### **6.1 Theoretical Foundations: Greedy Layer-Wise Learning**
+### 6.1 Theoretical Foundations: Greedy Layer-Wise Learning
 
 Deep Belief Networks (DBNs) played a pivotal role in the "Deep Learning Revolution" of 2006 (Hinton et al.). Before DBNs, training deep networks from random initialization was difficult due to vanishing gradients.
 
 A DBN is a stack of RBMs. The training process is **Greedy and Layer-Wise**:
 
-1. Train the first RBM (Input $\\leftrightarrow$ Hidden 1\) to model the input distribution.  
-2. Freeze the first RBM. Use its hidden activations $h\_1$ as the input data for the second RBM (Hidden 1 $\\leftrightarrow$ Hidden 2).  
+1. Train the first RBM (Input $\leftrightarrow$ Hidden 1) to model the input distribution.  
+2. Freeze the first RBM. Use its hidden activations $h_1$ as the input data for the second RBM (Hidden 1 $\leftrightarrow$ Hidden 2).  
 3. Repeat until the top layer.  
 4. **Fine-Tuning:** Unroll the stack into a standard feedforward encoder-decoder or classifier and refine weights using Backpropagation.1
 
 This process effectively places the network weights in a "good basin of attraction" before supervised learning starts, solving the initialization problem.
 
-### **6.2 Tuning Mechanisms**
+### 6.2 Tuning Mechanisms
 
 * **Pre-training Epochs:** Each RBM layer must converge before moving to the next.  
 * **Sparsity Target:** Adding a penalty to keep hidden unit activations close to 0 (sparse) forces the DBN to learn distinct, meaningful features rather than distributed noise.  
 * **Input Standardization:** Real-valued inputs (Gaussian-Bernoulli RBMs) require careful scaling (zero mean, unit variance).19
 
-### **6.3 Architecture**
+### 6.3 Architecture
 
 ```mermaid
 graph TD
@@ -619,14 +619,14 @@ graph TD
     H2 --- V3
 
 ```
-### **6.4 Uses**
+### 6.4 Uses
 
 * **General:** Semi-supervised learning (utilizing large unlabeled datasets for pre-training), robust feature extraction.  
 * **Specific:** Generating digits (MNIST), collaborative filtering, and handling missing data (by Gibbs sampling the missing values).
 
 
 
-### **6.5 Implementation (PyTorch)**
+### 6.5 Implementation (PyTorch)
 
 We typically wrap the RBM class defined above into a DBN class.21
 
@@ -657,15 +657,15 @@ class DBN(torch.nn.Module):
         return x
 ```
 
-## **7. Group Method of Data Handling (GMDH)**
+## 7. Group Method of Data Handling (GMDH)
 
-### **7.1 Theoretical Foundations: Self-Organizing Polynomials**
+### 7.1 Theoretical Foundations: Self-Organizing Polynomials
 
 Often called the "first deep learning algorithm" (Ivakhnenko, 1968), GMDH is a self-organizing inductive system. Unlike MLPs where the user specifies the architecture (layers, neurons) a priori, GMDH **evolves** the structure based on the data complexity.22
 
-GMDH builds a network of polynomial neurons. Each neuron approximates the output using the Kolmogorov-Gabor polynomial of two inputs $x\_i, x\_j$:
+GMDH builds a network of polynomial neurons. Each neuron approximates the output using the Kolmogorov-Gabor polynomial of two inputs $x_i, x_j$:
 
-$$y \= a \+ bx\_i \+ cx\_j \+ dx\_i^2 \+ ex\_j^2 \+ fx\_ix\_j$$
+$$y = a + bx_i + cx_j + dx_i^2 + ex_j^2 + fx_ix_j$$
 
 The Algorithm:
 
@@ -674,12 +674,12 @@ The Algorithm:
 3. **Layer 2:** Use the outputs of the selected neurons as inputs for the next layer.  
 4. **Stop:** When the validation error on the new layer is higher than the previous layer (overfitting begins).
 
-### **7.2 Tuning Mechanisms**
+### 7.2 Tuning Mechanisms
 
 * **External Criterion:** The metric used for selection (e.g., Regularity Criterion, Unbiasedness Criterion). This prevents overfitting by validating on unseen data at every layer.  
 * **Admixed Features:** Allowing original inputs to "skip" layers and be reintroduced in deeper layers improves performance for complex dependencies.23
 
-### **7.3 Architecture**
+### 7.3 Architecture
 
 ```mermaid
 graph TD  
@@ -708,12 +708,12 @@ graph TD
 
 ```
 
-### **7.4 Uses**
+### 7.4 Uses
 
 * **General:** Time-series forecasting, data mining on small, noisy datasets (where MLPs overfit).  
 * **Specific:** Recent works (2024-2025) apply GMDH to **Time Scale Control** (UTC forecasting) and **Model-Free Adaptive Control** for unknown nonlinear systems, citing its ability to eliminate distortions in quantized data.24
 
-### **7.5 Implementation (GmdhPy)**
+### 7.5 Implementation (GmdhPy)
 
 GmdhPy provides a Scikit-learn compatible interface.22
 
@@ -739,9 +739,9 @@ predictions = model.predict(X_test)
 print(f"Selected Layers: {model.get_best_layer_index()}")
 ```
 
-## **8. Neuro-Fuzzy Systems (ANFIS)**
+## 8. Neuro-Fuzzy Systems (ANFIS)
 
-### **8.1 Theoretical Foundations: Interpretable AI**
+### 8.1 Theoretical Foundations: Interpretable AI
 
 Neuro-Fuzzy systems, specifically the **Adaptive Neuro-Fuzzy Inference System (ANFIS)**, merge the learning capability of neural networks with the interpretability of fuzzy logic.
 
@@ -751,22 +751,22 @@ The architecture consists of 5 layers 27:
 
 1. Fuzzification: Input variables are converted to membership values (0 to 1( using functions like Gaussians.
 
-   $$\\mu\_{A}(x) \= \\exp\\left(-\\frac{(x-c)^2}{2\\sigma^2}\\right)$$  
+   $$\mu_{A}(x) = \exp\left(-\frac{(x-c)^2}{2\sigma^2}\right)$$  
 2. Product Layer: Computes the firing strength of rules (AND logic).
 
-   $$w\_i \= \\mu\_{A}(x) \\times \\mu\_{B}(y)$$  
-3. **Normalization:** Normalizes firing strengths ($w\_i / \\sum w$).  
-4. **Defuzzification (Consequent):** Computes the output of each rule, typically a linear equation: $f\_i \= p\_i x \+ q\_i y \+ r\_i$.  
+   $$w_i = \mu_{A}(x) \times \mu_{B}(y)$$  
+3. **Normalization:** Normalizes firing strengths ($w_i / \sum w$).  
+4. **Defuzzification (Consequent):** Computes the output of each rule, typically a linear equation: $f_i = p_i x + q_i y + r_i$.  
 5. **Output:** Sums the weighted rule outputs.
 
-### **8.2 Tuning Mechanisms**
+### 8.2 Tuning Mechanisms
 
 * **Hybrid Learning:** ANFIS uses a two-pass learning cycle.  
   * **Forward Pass:** Fix membership parameters, optimize consequent parameters ($p, q, r$) using **Least Squares Estimation (LSE)**.  
-  * **Backward Pass:** Fix consequent parameters, optimize membership parameters ($c, \\sigma$) using **Gradient Descent**.  
+  * **Backward Pass:** Fix consequent parameters, optimize membership parameters ($c, \sigma$) using **Gradient Descent**.  
 * **Grid Partitioning:** Standard ANFIS generates rules for all combinations of membership functions. For $M$ inputs with $P$ functions, this yields $P^M$ rules (Rule Explosion), limiting ANFIS to low-dimensional problems.
 
-### **8.3 Architecture**
+### 8.3 Architecture
 ```mermaid
 graph LR  
     I[Inputs] --> L1[Layer 1: Fuzzification]  
@@ -777,12 +777,12 @@ graph LR
 
 ```
 
-### **8.4 Uses**
+### 8.4 Uses
 
 * **General:** Control systems, decision support where "black box" models are unacceptable.  
 * **Specific:** **Medical Diagnosis** (e.g., tumor segmentation, predicting hospital length of stay) is a major application field. Recent 2024 studies utilized ANFIS to predict hospital Length of Stay (LOS) by interpreting demographic and diagnostic data with high explainability.28
 
-### **8.5 Implementation (PyTorch S-ANFIS)**
+### 8.5 Implementation (PyTorch S-ANFIS)
 
 Using the sanfis library built on PyTorch.29
 
@@ -817,9 +817,9 @@ for epoch in range(100):
     optimizer.step()
 ```
 
-## **9. Convolutional Neural Networks (CNN)**
+## 9. Convolutional Neural Networks (CNN)
 
-### **9.1 Theoretical Foundations: Inductive Bias**
+### 9.1 Theoretical Foundations: Inductive Bias
 
 CNNs are the gold standard for grid-structured data (images, spectrograms). They introduce a strong **inductive bias**:
 
@@ -828,17 +828,17 @@ CNNs are the gold standard for grid-structured data (images, spectrograms). They
 
 These biases are enforced via Convolution. Instead of full matrix multiplication, a small kernel $K$ slides over the input $I$:
 
-$$(I \* K)(i, j) \= \\sum\_m \\sum\_n I(i+m, j+n) K(m, n)$$
+$$(I * K)(i, j) = \sum_m \sum_n I(i+m, j+n) K(m, n)$$
 
 This operation drastically reduces parameters compared to MLPs.
 
-### **9.2 Tuning Mechanisms**
+### 9.2 Tuning Mechanisms
 
 * **Receptive Field:** The region of the input that a neuron "sees". Deep stacks of small kernels (3x3) are preferred over single large kernels because they increase non-linearity and reduce parameters while maintaining the same receptive field.30  
 * **Pooling (Max/Avg):** Reduces spatial dimensions, providing invariance to small shifts.  
 * **Stride:** Controls the downsampling factor directly in the convolution layer.
 
-### **9.3 Architecture**
+### 9.3 Architecture
 
 ```mermaid
 graph LR  
@@ -850,12 +850,12 @@ graph LR
 
 ```
 
-### **9.4 Uses**
+### 9.4 Uses
 
 * **General:** Computer Vision (Classification, Object Detection, Segmentation).  
 * **Specific:** Medical Imaging (detecting tumors in MRI), 1D-CNNs for time-series anomaly detection, and audio processing.
 
-### **9.5 Implementation (TensorFlow/Keras)**
+### 9.5 Implementation (TensorFlow/Keras)
 
 ```python
 
@@ -883,30 +883,30 @@ cnn.compile(optimizer='adam',
             metrics=['accuracy'])
 ```
 
-## **10. Recurrent Neural Networks (RNN)**
+## 10. Recurrent Neural Networks (RNN)
 
-### **10.1 Theoretical Foundations: Dynamical Systems**
+### 10.1 Theoretical Foundations: Dynamical Systems
 
-RNNs process sequences $x\_1, x\_2, \\dots, x\_T$ by maintaining a hidden state $h\_t$ that acts as a memory of the past.
+RNNs process sequences $x_1, x_2, \dots, x_T$ by maintaining a hidden state $h_t$ that acts as a memory of the past.
 
-$$h\_t \= \\tanh(W\_h h\_{t-1} \+ W\_x x\_t \+ b)$$
+$$h_t = \tanh(W_h h_{t-1} + W_x x_t + b)$$
 
-$$y\_t \= W\_y h\_t$$  
-Standard RNNs suffer from the **Vanishing Gradient Problem** during Backpropagation Through Time (BPTT). Gradients involve repeated multiplication of the weight matrix $W\_h$. If the spectral radius of $W\_h$ is $\<1$, gradients vanish exponentially; if $\>1$, they explode.
+$$y_t = W_y h_t$$  
+Standard RNNs suffer from the **Vanishing Gradient Problem** during Backpropagation Through Time (BPTT). Gradients involve repeated multiplication of the weight matrix $W_h$. If the spectral radius of $W_h$ is $<1$, gradients vanish exponentially; if $>1$, they explode.
 
-This led to the **Long Short-Term Memory (LSTM)** unit. LSTMs introduce a **Cell State** $C\_t$ (long-term memory) regulated by gates:
+This led to the **Long Short-Term Memory (LSTM)** unit. LSTMs introduce a **Cell State** $C_t$ (long-term memory) regulated by gates:
 
 * **Forget Gate:** What to discard from memory?  
 * **Input Gate:** What to add to memory?  
 * **Output Gate:** What to reveal as the hidden state?
 
-### **10.2 Tuning Mechanisms**
+### 10.2 Tuning Mechanisms
 
 * **Gradient Clipping:** Limits the norm of the gradient to prevent explosions.  
-* **Teacher Forcing:** During training, feed the ground truth token $y\_{t-1}$ as input for step $t$ instead of the model's own prediction. This stabilizes training but can lead to exposure bias.  
+* **Teacher Forcing:** During training, feed the ground truth token $y_{t-1}$ as input for step $t$ instead of the model's own prediction. This stabilizes training but can lead to exposure bias.  
 * **Bidirectionality:** Processing sequence forwards and backwards simultaneously (BiLSTM) captures context from the future.
 
-### **10.3 Architecture**
+### 10.3 Architecture
 
 ```mermaid
 graph LR  
@@ -920,12 +920,12 @@ graph LR
     A3 -->|h3| Out
 
 ```
-### **10.4 Uses**
+### 10.4 Uses
 
 * **General:** Natural Language Processing (NLP), Speech Recognition, Time Series Forecasting.  
 * **Specific:** DNA sequence analysis, handwriting recognition.
 
-### **10.5 Implementation (PyTorch LSTM)**
+### 10.5 Implementation (PyTorch LSTM)
 
 ```python
 
@@ -958,27 +958,27 @@ class RNNClassifier(nn.Module):
         return out
 ```
 
-## **11. Generative Adversarial Networks (GANs)**
+## 11. Generative Adversarial Networks (GANs)
 
-### **11.1 Theoretical Foundations: Game Theory**
+### 11.1 Theoretical Foundations: Game Theory
 
 GANs frame learning as a minimax zero-sum game between two networks:
 
-1. **Generator (G):** Maps noise $z \\sim \\mathcal{N}(0, 1)$ to data space $x\_{fake} \= G(z)$.  
+1. **Generator (G):** Maps noise $z \sim \mathcal{N}(0, 1)$ to data space $x_{fake} = G(z)$.  
 2. **Discriminator (D):** Distinguishes real data $x$ from fake data $G(z)$.
 
 The objective function is:
 
-$$\\min\_G \\max\_D V(D, G) \= \\mathbb{E}\_{x \\sim p\_{data}} \+ \\mathbb{E}\_{z \\sim p\_z}$$  
-Ideally, this converges to a **Nash Equilibrium** where $p\_{model} \= p\_{data}$ and $D(x) \= 0.5$. In practice, training is unstable due to **Mode Collapse** (G produces only one image) and **Vanishing Gradients** (if D is too perfect, G gets no signal).
+$$\min_G \max_D V(D, G) = \mathbb{E}_{x \sim p_{data}}[\log D(x)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))]$$  
+Ideally, this converges to a **Nash Equilibrium** where $p_{model} = p_{data}$ and $D(x) = 0.5$. In practice, training is unstable due to **Mode Collapse** (G produces only one image) and **Vanishing Gradients** (if D is too perfect, G gets no signal).
 
-### **11.2 Tuning Mechanisms**
+### 11.2 Tuning Mechanisms
 
 * **Label Smoothing:** Replace the target label $1.0$ (Real) with $0.9$ for the discriminator. This prevents D from becoming overconfident and providing useless gradients.  
 * **Leaky ReLU:** Essential in the Discriminator to allow gradients to flow even when units are inactive.  
 * **Different Learning Rates:** Often D requires a lower learning rate or more update steps ($k$ steps of D for 1 step of G).
 
-### **11.3 Architecture**
+### 11.3 Architecture
 
 ```mermaid
 graph LR  
@@ -989,12 +989,12 @@ graph LR
     D --> Out{Real or Fake?}
 
 ```
-### **11.4 Uses**
+### 11.4 Uses
 
 * **General:** Image synthesis, data augmentation.  
 * **Specific:** Super-resolution, style transfer, drug discovery (generating molecular structures).
 
-### **11.5 Implementation (PyTorch Loop)**
+### 11.5 Implementation (PyTorch Loop)
 
 ```python
 
@@ -1035,19 +1035,19 @@ for epoch in range(epochs):
         loss_g.backward()  
         opt_g.step()
 ```
-## **12. Transformers**
+## 12. Transformers
 
-### **12.1 Theoretical Foundations: Attention is All You Need**
+### 12.1 Theoretical Foundations: Attention is All You Need
 
 Transformers discarded recurrence entirely in favor of Self-Attention.  
 The attention mechanism computes a weighted sum of values ($V$) based on the compatibility of queries ($Q$) and keys ($K$):
 
-$$\\text{Attention}(Q, K, V) \= \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d\_k}}\\right)V$$
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
 
-The factor $\\sqrt{d\_k}$ scales the dot products to prevent the softmax from entering regions with extremely small gradients.  
+The factor $\sqrt{d_k}$ scales the dot products to prevent the softmax from entering regions with extremely small gradients.  
 **Positional Encodings** (sine/cosine functions) are added to the input embeddings to inject information about the relative order of tokens, which attention sets would otherwise ignore.
 
-### **12.2 Tuning Mechanisms: Warmup Steps**
+### 12.2 Tuning Mechanisms: Warmup Steps
 
 Transformers are notoriously unstable at the start of training because the attention distribution is initially uniform (high entropy), leading to noisy gradients.  
 Learning Rate Warmup:
@@ -1056,7 +1056,7 @@ Learning Rate Warmup:
 2. Decay LR (Cosine or Linear) for the remainder.  
    This "warmup" allows the model to settle into a stable area of the loss landscape before taking large steps.32
 
-### **12.3 Architecture**
+### 12.3 Architecture
 
 ```mermaid
 graph TD  
@@ -1069,12 +1069,12 @@ graph TD
 
 ```
 
-### **12.4 Uses**
+### 12.4 Uses
 
 * **General:** NLP (BERT, GPT), Machine Translation.  
 * **Specific:** Vision Transformers (ViT) divide images into patches; AlphaFold uses transformers for protein structure prediction.
 
-### **12.5 Implementation (Hugging Face / PyTorch)**
+### 12.5 Implementation (Hugging Face / PyTorch)
 
 ```python
 
@@ -1100,27 +1100,27 @@ outputs = model(inputs)
 # outputs.last_hidden_state shape: (1, 10, 768(
 ```
 
-## **13. Spiking Neural Networks (SNN)**
+## 13. Spiking Neural Networks (SNN)
 
-### **13.1 Theoretical Foundations: Neuromorphic Computing**
+### 13.1 Theoretical Foundations: Neuromorphic Computing
 
 SNNs represent the third generation of neural networks, bridging the gap between AI and biology. Unlike ANNs which communicate continuous values (rates), SNNs communicate via discrete binary spikes.
 
 Leaky Integrate-and-Fire (LIF) Neuron:  
 The membrane potential $U(t)$ evolves as:
 
-$$\\tau \\frac{dU}{dt} \= \-(U \- U\_{rest}) \+ RI(t)$$
+$$\tau \frac{dU}{dt} = -(U - U_{rest}) + RI(t)$$
 
-When $U(t) \\ge U\_{th}$, the neuron fires a spike $S(t)=1$ and resets $U(t) \\leftarrow U\_{rest}$.  
+When $U(t) \ge U_{th}$, the neuron fires a spike $S(t)=1$ and resets $U(t) \leftarrow U_{rest}$.  
 Surrogate Gradient:  
 The spike function is a Heaviside step function, which is non-differentiable (derivative is 0 everywhere, infinite at threshold). To train SNNs with Backpropagation, we use a surrogate gradient in the backward pass (e.g., a sigmoid or arctan derivative) to approximate the spike derivative.33
 
-### **13.2 Tuning Mechanisms**
+### 13.2 Tuning Mechanisms
 
-* **Beta ($\\beta$):** The decay factor of the membrane potential per time step: $U\[t+1\] \= \\beta U\[t\] \+ (1-\\beta)I\[t\]$. Tuning $\\beta$ (typically 0.5-0.9) balances the neuron's "short-term memory." Lower $\\beta$ means faster forgetting.34  
+* **Beta ($\beta$):** The decay factor of the membrane potential per time step: $U[t+1] = \beta U[t] + (1-\beta)I[t]$. Tuning $\beta$ (typically 0.5-0.9) balances the neuron's "short-term memory." Lower $\beta$ means faster forgetting.34  
 * **Time Steps:** Training requires unrolling the network over $T$ time steps (e.g., 25-100).
 
-### **13.3 Architecture**
+### 13.3 Architecture
 
 ```mermaid
 graph LR  
@@ -1130,12 +1130,12 @@ graph LR
 
 ```
 
-### **13.4 Uses**
+### 13.4 Uses
 
 * **General:** Ultra-low power edge computing (neuromorphic hardware like Loihi).  
 * **Specific:** Event-based vision (processing camera data that records changes, not frames).
 
-### **13.5 Implementation (snnTorch)**
+### 13.5 Implementation (snnTorch)
 
 snnTorch integrates SNN dynamics into PyTorch.35
 
@@ -1179,23 +1179,23 @@ class SpikingNet(nn.Module):
         return torch.stack(spk2_rec)
 ```
 
-## **14. Graph Neural Networks (GNN)**
+## 14. Graph Neural Networks (GNN)
 
-### **14.1 Theoretical Foundations: Non-Euclidean Deep Learning**
+### 14.1 Theoretical Foundations: Non-Euclidean Deep Learning
 
 GNNs operate on data described by a graph $G=(V, E)$. The core operation is Neural Message Passing.  
-For a node $v$, the representation $h\_v$ is updated by aggregating messages from neighbors $\\mathcal{N}(v)$:  
-$$ h\_v^{(k)} \= \\sigma \\left( W^{(k)} \\cdot \\text{AGG} \\left( { h\_u^{(k-1)} : u \\in \\mathcal{N}(v) \\cup {v} } \\right) \\right) $$  
+For a node $v$, the representation $h_v$ is updated by aggregating messages from neighbors $\mathcal{N}(v)$:  
+$$ h_v^{(k)} = \sigma \left( W^{(k)} \cdot \text{AGG} \left( \{ h_u^{(k-1)} : u \in \mathcal{N}(v) \cup \{v\} \} \right) \right) $$  
 Common aggregators include Sum, Mean, or Max.  
 **Graph Convolutional Network (GCN):** Uses a specific aggregation based on the normalized Laplacian matrix to perform a first-order approximation of spectral graph convolution.
 
-### **14.2 Tuning Mechanisms: Oversmoothing**
+### 14.2 Tuning Mechanisms: Oversmoothing
 
 A unique challenge in GNNs is **Oversmoothing**. As the number of layers increases, the repeated aggregation causes node representations to converge to the same value, making nodes indistinguishable.36
 
 * **Solution:** Most GNNs are shallow (2-4 layers). For deeper networks, techniques like **DeepGAT** or residual connections are required to preserve node identity.38
 
-### **14.3 Architecture**
+### 14.3 Architecture
 
 ```mermaid
 graph LR  
@@ -1210,12 +1210,12 @@ graph LR
 
 ```
 
-### **14.4 Uses**
+### 14.4 Uses
 
 * **General:** Node classification, Link prediction.  
 * **Specific:** Drug discovery (predicting molecular properties), Social network analysis, Recommendation systems (Pinterest GraphSage).
 
-### **14.5 Implementation (PyTorch Geometric)**
+### 14.5 Implementation (PyTorch Geometric)
 
 PyG is the standard library for GNNs.39
 
@@ -1247,19 +1247,19 @@ class GCN(torch.nn.Module):
         return F.log_softmax(x, dim=1)
 ```
 
-## **15. Kolmogorov-Arnold Networks (KAN)**
+## 15. Kolmogorov-Arnold Networks (KAN)
 
-### **15.1 Theoretical Foundations: Learnable Activations**
+### 15.1 Theoretical Foundations: Learnable Activations
 
 Kolmogorov-Arnold Networks (KANs), proposed in 2024, offer a fundamental rethinking of the MLP. While MLPs place learnable weights on edges and fixed activation functions on nodes, **KANs place learnable activation functions on edges** and simple summation on nodes.40
 
 This is based on the Kolmogorov-Arnold Representation Theorem, which states that any multivariate continuous function can be represented as a finite composition of univariate functions and additions.
 
-$$f(x) \= \\sum\_{q=1}^{2n+1} \\Phi\_q \\left( \\sum\_{p=1}^n \\phi\_{q,p}(x\_p) \\right)$$
+$$f(x) = \sum_{q=1}^{2n+1} \Phi_q \left( \sum_{p=1}^n \phi_{q,p}(x_p) \right)$$
 
-In KANs, the univariate functions $\\phi$ are parameterized as B-Splines. This allows the network to "discover" the activation shape (e.g., sine, exp, or custom) required for the task.
+In KANs, the univariate functions $\phi$ are parameterized as B-Splines. This allows the network to "discover" the activation shape (e.g., sine, exp, or custom) required for the task.
 
-### **15.2 Tuning Mechanisms: Grid Extension**
+### 15.2 Tuning Mechanisms: Grid Extension
 
 KANs introduce unique hyperparameters:
 
@@ -1267,7 +1267,7 @@ KANs introduce unique hyperparameters:
 * **Grid Extension Strategy:** A powerful tuning method is to train with a coarse grid first, then extend to a finer grid (initializing new knots to match the coarse spline). This acts as a curriculum learning strategy, speeding up convergence.30  
 * **Spline Order ($k$):** Typically 3 (cubic splines).
 
-### **15.3 Architecture Diagram**
+### 15.3 Architecture Diagram
 
 ```mermaid
 graph LR  
@@ -1277,12 +1277,12 @@ graph LR
 
 ```
 
-### **15.4 Uses**
+### 15.4 Uses
 
 * **General:** Function approximation with high accuracy and interpretability.  
-* **Specific:** **Scientific Discovery** (Physics-Informed ML). KANs can reveal the underlying mathematical formula of the data (e.g., recovering $\\sin(x^2 \+ y)$) more readily than MLPs.42
+* **Specific:** **Scientific Discovery** (Physics-Informed ML). KANs can reveal the underlying mathematical formula of the data (e.g., recovering $\sin(x^2 + y)$) more readily than MLPs.42
 
-### **15.5 Implementation (PyKAN)**
+### 15.5 Implementation (PyKAN)
 
 The pykan library is the reference implementation.40
 
@@ -1309,7 +1309,7 @@ model.train(dataset, opt="LBFGS", steps=20, lamb=0.01)
 model.plot()
 ```
 
-## **16. Final Comparison Table**
+## 16. Final Comparison Table
 
 | Architecture | Primary Computation | Activation Location | Training Method | Best Use Case | Key Limitation |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -1328,7 +1328,7 @@ model.plot()
 | **GNN** | Message Passing | Node | Backprop | Social Nets, Molecules | Oversmoothing in deep layers |
 | **KAN** | B-Splines | **Edge (Learnable)** | LBFGS/Backprop | Scientific Discovery | Slow training (Splines) |
 
-#### **Works cited**
+#### Works cited
 
 1. Learning PyTorch with Examples — PyTorch Tutorials 2.9.0+cu128 documentation, accessed December 7, 2025, [https://docs.pytorch.org/tutorials/beginner/pytorch\_with\_examples.html](https://docs.pytorch.org/tutorials/beginner/pytorch_with_examples.html)  
 2. Create Custom Neural Network in PyTorch \- GeeksforGeeks, accessed December 7, 2025, [https://www.geeksforgeeks.org/deep-learning/create-custom-neural-network-in-pytorch/](https://www.geeksforgeeks.org/deep-learning/create-custom-neural-network-in-pytorch/)  

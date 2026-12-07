@@ -1,0 +1,33 @@
+# Учебна програма: Съвременни архитектури
+# Редактирайте този файл ръчно или визуално:  ./edit-map.sh
+id: modern
+title: Съвременни архитектури — от MLP до трансформърите
+order: 3
+level: напреднали
+description: >
+  Архитектури от MLP до трансформъри и KAN, генерализация, генеративни
+  модели и изследователски проект — за тези, които вече владеят основите.
+color: "#43a047"          # цвят на пътя в общата карта
+
+modules:
+  - title: Бърз преговор
+    steps:
+      - lecture-slides
+      - backprop-multi
+  - title: Архитектури
+    steps:
+      - architectures
+      - ann-to-llm
+      - double-descent
+    optional: [nn-svg]
+  - title: Приложения
+    steps:
+      - choose: [cnn-images-2, crypto-backprop]
+      - gan-tabular
+    optional: [gan-lab]
+  - title: Изследователски проект
+    steps:
+      - choose: [kazus-5, kazus-7, kazus-8]
+
+edges: []
+hide_edges: []

@@ -1,0 +1,36 @@
+# Учебна програма: Приложение
+# Редактирайте този файл ръчно или визуално:  ./edit-map.sh
+id: applied
+title: Приложение — от обучението до работещ модел
+order: 2
+level: средно
+description: >
+  Как се обучава мрежа (backpropagation), как се подготвят данни и как се
+  стига до работещ модел — през казуси до самостоятелен екипен проект.
+color: "#e53935"          # цвят на пътя в общата карта
+
+modules:
+  - title: Основи
+    steps:
+      - lecture-slides
+      - bug-brain
+      - tf-playground
+    optional: [activation-demo-1, activation-demo-2]
+  - title: Обучение
+    steps:
+      - excel-ann
+      - backprop-single
+      - backprop-multi
+    optional: [backprop-demo-1, backprop-demo-2]
+  - title: Данни и приложения
+    steps:
+      - feature-engineering
+      - cnn-images-1
+      - cnn-images-2
+    optional: [crypto-backprop]
+  - title: Екипен проект
+    steps:
+      - choose: [kazus-1, kazus-2, kazus-3, kazus-4, kazus-5, kazus-6]
+
+edges: []
+hide_edges: []

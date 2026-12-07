@@ -1,0 +1,73 @@
+name: Отключи материал
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: "id на курса (от courses.yml)"
+        required: true
+        type: string
+      action:
+        description: "Действие"
+        required: true
+        default: next
+        type: choice
+        options: [next, prev, set, module, unit, activate, deactivate]
+      value:
+        description: "Стойност: число (set), име на модул (module) или id на единица (unit)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: unlock
+  cancel-in-progress: false
+
+jobs:
+  unlock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml "ruamel.yaml>=0.18"
+      - name: Промяна на courses.yml
+        env:
+          RUN_ID: ${{ inputs.run }}
+          ACTION: ${{ inputs.action }}
+          VALUE: ${{ inputs.value }}
+        run: |
+          case "$ACTION" in
+            set|module|unit)
+              if [ -z "$VALUE" ]; then echo "::error::Действието '$ACTION' изисква стойност"; exit 1; fi
+              python scripts/unlock.py --run "$RUN_ID" "--$ACTION" "$VALUE" ;;
+            *)
+              python scripts/unlock.py --run "$RUN_ID" "--$ACTION" ;;
+          esac
+          {
+            echo '### Отключване'
+            echo '```'
+            python scripts/unlock.py --list
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Запис в хранилището
+        env:
+          RUN_ID: ${{ inputs.run }}
+          ACTION: ${{ inputs.action }}
+          VALUE: ${{ inputs.value }}
+        run: |
+          if git diff --quiet courses.yml; then echo "Няма промяна"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Отключване: $RUN_ID $ACTION $VALUE"
+          git push
+
+  # Push-ът от workflow не стартира други workflow-и, затова публикуваме тук.
+  publish:
+    needs: unlock
+    uses: ./.github/workflows/deploy.yml

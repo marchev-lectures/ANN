@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Главен скрипт: проверява всичко, обработва новите файлове и публикува.
+
+    ./main.sh                 # контролен панел в браузъра (по подразбиране)
+    ./main.sh check           # всички проверки и преобразувания, без публикуване
+    ./main.sh publish         # проверки + commit + push (пита за потвърждение)
+    ./main.sh publish -m "Нов урок за CNN" --yes
+
+Стъпки (в този ред):
+  1. git      — изтегля промените от GitHub (бутона „Отключи материал“, редакции в сайта)
+  2. pptx     — преобразува новите .pptx в редактируеми .md и изтрива оригиналите
+  3. каталог  — открива нови файлове без запис в catalog.yml и добавя чернови записи
+  4. размер   — предупреждава за големи файлове (GitHub отказва файлове над 100 MB)
+  5. тетрадки — предупреждава за тетрадки без запазени резултати
+  6. сайт     — пълно сглобяване в строг режим (същото като в GitHub)
+  7. публикуване — commit + push; сайтът се обновява след ~2 минути
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict, List
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+PY = sys.executable
+WARN_MB, LIMIT_MB = 20, 95
+SKIP_DIRS = {".git", ".venv", "site", ".cache", "__pycache__", "node_modules"}
+
+try:
+    import yaml  # noqa: F401
+except ImportError as _e:  # pragma: no cover
+    venv_py = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if venv_py.exists() and Path(sys.executable).resolve() != venv_py.resolve():
+        os.execv(str(venv_py), [str(venv_py), str(Path(__file__).resolve())] + sys.argv[1:])
+    sys.exit("Липсват зависимости. Стартирайте ./main.sh (създава .venv автоматично).")
+sys.path.insert(0, str(ROOT / "hooks"))
+from annlib import CourseData  # noqa: E402
+
+# ---------------------------------------------------------------------------
+
+
+def run(cmd: List[str], **kw) -> subprocess.CompletedProcess:
+    env = dict(os.environ, JUPYTER_PLATFORM_DIRS="1")
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env=env, **kw)
+
+
+def result(step: str, status: str, lines: List[str]) -> dict:
+    return {"step": step, "status": status, "lines": lines}
+
+
+# ---------------------------------------------------------------- 1. git
+def git_state() -> dict:
+    if not (ROOT / ".git").exists():
+        return {"repo": False}
+    branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"]).stdout.strip()
+    changes = [ln for ln in run(["git", "status", "--porcelain"]).stdout.splitlines() if ln.strip()]
+    ahead = behind = 0
+    up = run(["git", "rev-list", "--left-right", "--count", "HEAD...@{upstream}"])
+    if up.returncode == 0 and up.stdout.strip():
+        ahead, behind = (int(x) for x in up.stdout.split())
+    remote = run(["git", "remote", "get-url", "origin"]).stdout.strip()
+    return {"repo": True, "branch": branch, "changes": changes, "ahead": ahead, "behind": behind, "remote": remote}
+
+
+def step_git(pull: bool = True) -> dict:
+    st = git_state()
+    if not st.get("repo"):
+        return result("git", "error", ["Папката не е git хранилище."])
+    lines = [f"клон: {st['branch']}"]
+    if pull:
+        f = run(["git", "fetch", "--quiet"])
+        if f.returncode != 0:
+            return result("git", "warn", lines + ["Няма връзка с GitHub — работите офлайн (публикуването ще изчака)."])
+        st = git_state()
+        if st["behind"]:
+            p = run(["git", "pull", "--rebase", "--autostash"])
+            if p.returncode != 0:
+                return result("git", "error", lines + ["Неуспешно изтегляне от GitHub:", p.stderr.strip()[-800:]])
+            lines.append(f"изтеглени {st['behind']} нови промени от GitHub")
+        else:
+            lines.append("в синхрон с GitHub")
+    st = git_state()
+    lines.append(f"локални промени: {len(st['changes'])} файла" if st["changes"] else "няма локални промени")
+    return result("git", "ok", lines)
+
+
+# --------------------------------------------------------------- 2. pptx
+def step_pptx() -> dict:
+    new = sorted(p for p in DOCS.rglob("*.pptx") if not p.with_suffix(".md").exists())
+    old = sorted(DOCS.rglob("*.ppt"))
+    lines = []
+    status = "ok"
+    if new:
+        r = run([PY, "scripts/pptx_to_md.py", "--all"])
+        lines += [ln for ln in r.stdout.splitlines() if ln.strip()]
+        if r.returncode != 0:
+            status = "error"
+            lines.append(r.stderr.strip()[-800:])
+    for p in old:
+        status = "warn" if status == "ok" else status
+        lines.append(f"{p.relative_to(ROOT)}: стар формат .ppt — отворете и запишете като .pptx")
+    leftovers = [p for p in DOCS.rglob("*.pptx") if p.with_suffix(".md").exists()]
+    for p in leftovers:
+        lines.append(f"{p.relative_to(ROOT)}: вече има .md — оригиналът може да се изтрие")
+    return result("pptx", status, lines or ["няма нови презентации"])
+
+
+# ------------------------------------------------------------ 3. catalog
+CONTENT_EXT = (".md", ".ipynb", ".pdf", ".swf", ".pptx")
+
+
+def _title_from(path: Path) -> str:
+    try:
+        if path.suffix == ".md":
+            for ln in path.read_text(encoding="utf-8").splitlines():
+                if ln.startswith("# "):
+                    return ln[2:].strip()
+        if path.suffix == ".ipynb":
+            nb = json.loads(path.read_text(encoding="utf-8"))
+            for c in nb.get("cells", []):
+                if c.get("cell_type") == "markdown":
+                    for ln in "".join(c.get("source", "")).splitlines():
+                        if ln.startswith("# "):
+                            return ln[2:].strip()
+    except Exception:
+        pass
+    return re.sub(r"[_-]+", " ", path.stem).strip().capitalize()
+
+
+def unregistered() -> List[dict]:
+    data = CourseData(ROOT, apply_hidden=False)
+    known = set()
+    for u in data.units.values():
+        for f in [u.get("file"), u.get("source")] + list(u.get("assets") or []):
+            if f:
+                known.add(f)
+    page_dirs = {f[:-3] + "/" for f in known if f.endswith(".md")}
+    out = []
+    for tname, t in data.types.items():
+        folder = DOCS / t.get("folder", "")
+        if not folder.is_dir() or tname == "публикация":  # publications are auto-discovered
+            continue
+        for p in sorted(folder.rglob("*")):
+            rel = p.relative_to(DOCS).as_posix()
+            if (p.suffix.lower() not in CONTENT_EXT or p.name == "index.md" or rel in known
+                    or any(rel.startswith(d) for d in page_dirs) or "/html/" in rel):
+                continue
+            if p.suffix.lower() == ".pptx":
+                continue  # handled by the pptx step
+            out.append({"file": rel, "type": tname, "title": _title_from(p),
+                        "id": re.sub(r"[^a-z0-9]+", "-", p.stem.lower()).strip("-") or "unit"})
+    return out
+
+
+def step_catalog(add: bool = True) -> dict:
+    data = CourseData(ROOT, apply_hidden=False)
+    errs = data.validate()
+    new = unregistered()
+    lines = []
+    if new and add:
+        existing = set(data.units)
+        block = ["", "  # ---- добавени автоматично от ./main.sh — проверете заглавие, ниво и теми ----"]
+        for n in new:
+            uid = n["id"]
+            while uid in existing:
+                uid += "-2"
+            existing.add(uid)
+            block += [f"  - id: {uid}", f"    title: {json.dumps(n['title'], ensure_ascii=False)}", f"    type: {n['type']}",
+                      "    level: средно            # TODO: начинаещи | средно | напреднали",
+                      "    topics: []", f"    file: {n['file']}"]
+            lines.append(f"добавен запис: {n['file']} (id: {uid}) — проверете заглавието и нивото")
+        with open(ROOT / "catalog.yml", "a", encoding="utf-8") as fh:
+            fh.write("\n".join(block) + "\n")
+        errs = CourseData(ROOT, apply_hidden=False).validate()
+    elif new:
+        lines += [f"без запис в catalog.yml: {n['file']}" for n in new]
+    if errs:
+        return result("каталог", "error", lines + errs)
+    if not lines:
+        lines = [f"{len(data.units)} единици, всички файлове са описани"]
+    return result("каталог", "warn" if new else "ok", lines)
+
+
+# ---------------------------------------------------------- 4. large files
+def large_files() -> List[tuple]:
+    out = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for fn in filenames:
+            p = Path(dirpath) / fn
+            try:
+                mb = p.stat().st_size / 1e6
+            except OSError:
+                continue
+            if mb >= WARN_MB:
+                out.append((p.relative_to(ROOT).as_posix(), mb))
+    return sorted(out, key=lambda x: -x[1])
+
+
+def step_size() -> dict:
+    big = large_files()
+    total = sum(p.stat().st_size for p in DOCS.rglob("*") if p.is_file()) / 1e6
+    lines = [f"общ размер на материалите: {total:.0f} MB"]
+    status = "ok"
+    for rel, mb in big:
+        if mb >= LIMIT_MB:
+            status = "error"
+            lines.append(f"✗ {rel}: {mb:.0f} MB — GitHub отказва файлове над 100 MB; намалете го или го сложете в Drive")
+        else:
+            status = "warn" if status == "ok" else status
+            lines.append(f"! {rel}: {mb:.0f} MB — голям файл (бавно хранилище); помислете за компресиране")
+    return result("размер", status, lines)
+
+
+# ------------------------------------------------------------ 5. notebooks
+def step_notebooks() -> dict:
+    lines = []
+    data = CourseData(ROOT, apply_hidden=False)
+    templates = {u.get("file") for u in data.units.values() if u.get("template")}
+    for p in sorted(DOCS.rglob("*.ipynb")):
+        if ".ipynb_checkpoints" in p.parts or p.relative_to(DOCS).as_posix() in templates:
+            continue
+        try:
+            nb = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:
+            lines.append(f"✗ {p.relative_to(ROOT)}: невалидна тетрадка ({e})")
+            continue
+        code = [c for c in nb.get("cells", []) if c.get("cell_type") == "code" and "".join(c.get("source", "")).strip()]
+        if code and not any(c.get("outputs") for c in code):
+            lines.append(f"! {p.relative_to(ROOT)}: няма запазени резултати — изпълнете и запазете, "
+                         "или я пуснете с бутона „Изпълни тетрадките“ в GitHub")
+    status = "error" if any(ln.startswith("✗") for ln in lines) else ("warn" if lines else "ok")
+    return result("тетрадки", status, lines or ["всички тетрадки имат запазени резултати"])
+
+
+# ---------------------------------------------------------------- 6. build
+def step_build() -> dict:
+    r = run([PY, "-m", "mkdocs", "build", "--strict", "--quiet"])
+    out = [ln for ln in (r.stdout + r.stderr).splitlines()
+           if ("WARNING" in ln or "ERROR" in ln or "  - " in ln) and "MkDocs 2.0" not in ln]
+    if r.returncode != 0:
+        return result("сайт", "error", out[-30:] or ["сглобяването е неуспешно"])
+    return result("сайт", "warn" if out else "ok", out or ["сайтът се сглобява без грешки (строг режим)"])
+
+
+# -------------------------------------------------------------- 7. publish
+def step_publish(message: str) -> dict:
+    st = git_state()
+    if not st["changes"] and not st["ahead"]:
+        return result("публикуване", "ok", ["няма какво да се публикува"])
+    lines = []
+    if st["changes"]:
+        run(["git", "add", "-A"])
+        c = run(["git", "commit", "-m", message or "Обновяване на материалите"])
+        if c.returncode != 0:
+            return result("публикуване", "error", ["commit неуспешен:", c.stderr.strip()[-800:]])
+        lines.append("commit: " + (message or "Обновяване на материалите"))
+    p = run(["git", "push"])
+    if p.returncode != 0:
+        return result("публикуване", "error", lines + [
+            "push неуспешен (няма интернет или права за GitHub?):", p.stderr.strip()[-800:],
+            "Промените са запазени локално — опитайте отново по-късно."])
+    m = re.search(r"github\.com[:/]([^/]+/[^/.]+)", st.get("remote", ""))
+    if m:
+        lines.append(f"публикувано — проследете: https://github.com/{m.group(1)}/actions")
+    lines.append("сайтът се обновява след ~2 минути")
+    return result("публикуване", "ok", lines)
+
+
+# ---------------------------------------------------------------------------
+def check_all(pull: bool = True) -> List[dict]:
+    steps = [lambda: step_git(pull), step_pptx, step_catalog, step_size, step_notebooks, step_build]
+    return [s() for s in steps]
+
+
+ICON = {"ok": "✓", "warn": "!", "error": "✗"}
+
+
+def print_results(results: List[dict]):
+    for r in results:
+        print(f"{ICON[r['status']]} {r['step']}")
+        for ln in r["lines"]:
+            print(f"    {ln}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("dashboard", help="контролен панел в браузъра (по подразбиране)")
+    c = sub.add_parser("check", help="проверки и преобразувания, без публикуване")
+    c.add_argument("--offline", action="store_true", help="без връзка с GitHub")
+    pb = sub.add_parser("publish", help="проверки + commit + push")
+    pb.add_argument("-m", "--message", default="", help="описание на промените")
+    pb.add_argument("--yes", action="store_true", help="без въпрос за потвърждение")
+    a = ap.parse_args(argv)
+
+    if a.cmd in (None, "dashboard"):
+        from dashboard import serve  # noqa: E402
+        return serve()
+
+    results = check_all(pull=not getattr(a, "offline", False))
+    print_results(results)
+    failed = [r for r in results if r["status"] == "error"]
+    if a.cmd == "check":
+        return 1 if failed else 0
+    if failed:
+        print("\n✗ Има грешки — нищо не е публикувано. Поправете ги и опитайте отново.")
+        return 1
+    st = git_state()
+    print("\nЩе бъдат публикувани:")
+    for ln in st["changes"][:40]:
+        print("   ", ln)
+    if len(st["changes"]) > 40:
+        print(f"    … и още {len(st['changes']) - 40}")
+    if not a.yes:
+        if input("\nПубликуване? [д/Н] ").strip().lower() not in ("д", "да", "y", "yes"):
+            print("Отказано.")
+            return 0
+        if not a.message:
+            a.message = input("Кратко описание на промените: ").strip()
+    r = step_publish(a.message)
+    print_results([r])
+    return 0 if r["status"] != "error" else 1
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.exit(main())

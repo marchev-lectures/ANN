@@ -1,0 +1,468 @@
+# ============================================================================
+#  КАТАЛОГ НА МЕТОДИЧЕСКИТЕ ЕДИНИЦИ
+#  Тук се описва КАКВО е всяка единица (урок, упражнение, казус, ...).
+#  КАК се подреждат единиците в учебни програми се описва в папка paths/.
+#  Ръководство: docs/instructors/adding-units.md
+# ============================================================================
+
+# --- Нива на трудност (цветът се използва за значките и картите) -----------
+levels:
+  начинаещи:  {color: "#2e7d32", label: "Начинаещи"}
+  средно:     {color: "#ef8f00", label: "Средно ниво"}
+  напреднали: {color: "#c62828", label: "Напреднали"}
+
+# --- Видове методически единици ---------------------------------------------
+#  folder: папка в docs/, където стоят файловете от този вид
+#  shape:  форма на възела в картата (ellipse, round-rectangle, diamond,
+#          hexagon, triangle, star, barrel, vee, octagon)
+types:
+  урок:       {title: "Уроци",          folder: lessons,      shape: ellipse,         icon: "📘"}
+  упражнение: {title: "Упражнения",     folder: exercises,    shape: round-rectangle, icon: "✍️"}
+  казус:      {title: "Казуси",         folder: case-studies, shape: diamond,         icon: "🔍"}
+  проект:     {title: "Екипни проекти", folder: projects,     shape: hexagon,         icon: "👥"}
+  демо:       {title: "Демонстрации",   folder: demos,        shape: triangle,        icon: "🎛️"}
+  ресурс:     {title: "Ресурси",        folder: resources,    shape: barrel,          icon: "📚"}
+  публикация: {title: "Публикации на автора", folder: publications, shape: star,     icon: "📄"}
+
+# --- Единици ----------------------------------------------------------------
+#  Задължителни полета: id, title, type, level и (file ИЛИ url)
+#  file:   път спрямо docs/ (страница .md или тетрадка .ipynb)
+#  url:    външен адрес
+#  assets: допълнителни файлове, които се скриват/показват заедно с единицата
+#  links:  допълнителни връзки [{title, url}]
+#  related: [id, ...] свързани единици (показват се и в двете посоки)
+#  embed:  true -> външният адрес се вгражда в страницата (ако сайтът позволява)
+#  page:   false -> само връзка, без собствена страница в сайта
+#  videos: [адрес, ...] YouTube/Vimeo видеа, вградени в страницата на единицата
+#  file: *.pptx / *.ppt -> автоматично става уеб слайдове; file: *.swf -> Flash (Ruffle)
+#  PDF файл, пуснат в docs/publications/, се появява автоматично дори без
+#  запис тук — добавете запис, за да зададете заглавие, ниво и related.
+#  hidden: true  -> никога не се показва (ръчен ключ)
+#  template: true -> тетрадка-шаблон за попълване (не се очакват резултати)
+#  execute: true  -> тетрадката може да се изпълни в GitHub (бутон „Изпълни тетрадките“)
+units:
+
+  # ---------------------------------------------------------------- уроци
+  - id: lecture-slides
+    title: Презентация от лекциите
+    type: урок
+    level: начинаещи
+    topics: [основи]
+    url: https://drive.google.com/file/d/1G2plcrj9sIZ2X0Q-SX2HzCM0pKZzk9ue/view?usp=sharing
+    summary: Основната презентация от лекциите на А. Марчев.
+
+  - id: architectures
+    title: Видове ANN архитектури
+    type: урок
+    level: напреднали
+    topics: [архитектури, MLP, CNN, RNN, трансформъри, GAN]
+    file: lessons/architectures.md
+    time: 3 × 90 мин
+    summary: От перцептрона до Kolmogorov-Arnold Networks — теория, настройка и реализация на 14 архитектури.
+    goals:
+      - Да разграничава основните класове невронни архитектури
+      - Да избира архитектура според структурата на данните
+      - Да познава основните хиперпараметри на всяка архитектура
+
+  - id: ann-to-llm
+    title: Развитие на ANN до LLM
+    type: урок
+    level: средно
+    topics: [история, LLM, трансформъри]
+    file: lessons/ann-to-llm.md
+    assets: [lessons/html/ann-to-llm.html]
+    time: 90 мин
+    summary: Историческият път от първите невронни мрежи до големите езикови модели.
+
+  - id: double-descent
+    title: Double descent и Lottery ticket hypothesis
+    type: урок
+    level: напреднали
+    topics: [генерализация, обучение]
+    file: lessons/double-descent.md
+    assets: [lessons/html/double-descent.html]
+    time: 60 мин
+    summary: Защо по-големите модели понякога генерализират по-добре и какво е „печелившият билет“.
+
+  - id: feature-engineering
+    title: Feature engineering
+    type: урок
+    level: начинаещи
+    topics: [данни, подготовка на данни]
+    file: lessons/feature-engineering.md
+    assets: [lessons/html/feature-engineering.slides.html]
+    time: 90 мин
+    summary: Подготовка и конструиране на признаци преди моделиране.
+
+  # ----------------------------------------------------------- упражнения
+  - id: bug-brain
+    title: Задание Bug Brain
+    type: упражнение
+    level: начинаещи
+    topics: [основи, неврон]
+    url: https://basaga.org/basaga_files/bugbrain/index.html
+    time: 45 мин
+    summary: Изграждане на „мозък“ на буболечка от прости неврони.
+
+  - id: tf-playground
+    title: Задание Tensorflow Playground
+    type: упражнение
+    level: начинаещи
+    topics: [основи, MLP]
+    url: https://basaga.org/basaga_files/tf_playground.html
+    time: 45 мин
+    summary: Експерименти със слоеве, неврони и активационни функции в браузъра.
+
+  - id: excel-ann
+    title: Задания ANN в MS Excel
+    type: упражнение
+    level: начинаещи
+    topics: [основи, MLP]
+    url: https://sites.google.com/view/mpu-klas/%D0%B7%D0%B0%D0%B4%D0%B0%D1%87%D0%B8
+    time: 2 × 90 мин
+    summary: Задачи 9.1 и 9.2 — невронна мрежа, построена ръчно в електронна таблица.
+    links:
+      - {title: "Данни", url: "https://sites.google.com/view/mpu-klas/%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8"}
+      - {title: "Предаване", url: "https://forms.gle/i3oyYZVeJLhGvaPV6"}
+    videos:                       # видео инструкции, вградени в страницата
+      - https://youtu.be/-vWJNhxGQ0o
+      - https://youtu.be/EVV-lOeyuDg
+      - https://youtu.be/TUWKDuJNOEg
+      - https://youtu.be/Wi-9x1VCG_Q
+
+  - id: backprop-single
+    title: Back-propagation с единичен вход
+    type: упражнение
+    level: средно
+    topics: [backpropagation]
+    url: https://basaga.org/basaga_files/backprop-demo/backprop-demo-single-values.html
+    time: 45 мин
+    summary: Стъпка по стъпка изчисляване на градиентите за един пример.
+
+  - id: backprop-multi
+    title: Back-propagation с множествен вход
+    type: упражнение
+    level: средно
+    topics: [backpropagation]
+    url: https://basaga.org/basaga_files/backprop-demo/backprop-demo-multiple-values.html
+    time: 45 мин
+    summary: Обучение с няколко примера и натрупване на градиентите.
+
+  # --------------------------------------------------------------- казуси
+  - id: crypto-backprop
+    title: "Казус: прогноза на криптовалути с backpropagation"
+    type: казус
+    level: средно
+    topics: [времеви редове, MLP, R]
+    file: case-studies/crypto-backprop.ipynb
+    time: 2 × 90 мин
+    summary: Моделиране на сложни системи — прогнозиране на цени на криптовалути (R).
+
+  - id: gan-tabular
+    title: "Казус: синтез на таблични данни с GAN"
+    type: казус
+    level: напреднали
+    topics: [GAN, генеративни модели]
+    file: case-studies/gan-tabular-data.ipynb
+    time: 2 × 90 мин
+    summary: Генериране на синтетични таблични данни с генеративно-състезателна мрежа.
+
+  - id: cnn-images-1
+    title: "Казус: CNN за класификация на изображения — ч. 1 (данни)"
+    type: казус
+    level: средно
+    topics: [CNN, изображения, подготовка на данни]
+    file: case-studies/cnn-images-1-data-prep.ipynb
+    time: 90 мин
+    summary: Подготовка на набор от изображения за обучение.
+
+  - id: cnn-images-2
+    title: "Казус: CNN за класификация на изображения — ч. 2 (модел)"
+    type: казус
+    level: средно
+    topics: [CNN, изображения]
+    file: case-studies/cnn-images-2-modeling.ipynb
+    time: 90 мин
+    summary: Изграждане, обучение и оценка на конволюционна мрежа.
+
+  # ------------------------------------------------------- екипни проекти
+  - id: kazus-1
+    title: "Казус 1. Банково дело: попълване на липсващата професия"
+    type: проект
+    level: средно
+    topics: [MLP, класификация]
+    file: projects/kazus-1-bank-crm-profession.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, многокласова класификация (11 професионални групи).
+
+  - id: kazus-2
+    title: "Казус 2. Социални политики: карта на доходите"
+    type: проект
+    level: средно
+    topics: [MLP, регресия]
+    file: projects/kazus-2-california-income-map.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, регресия по характеристиките на жилищния фонд.
+
+  - id: kazus-3
+    title: "Казус 3. Градска мобилност: търсене на велосипеди"
+    type: проект
+    level: средно
+    topics: [MLP, регресия]
+    file: projects/kazus-3-bike-casual-demand.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, регресия — брой наемания на час.
+
+  - id: kazus-4
+    title: "Казус 4. Земеделие: разпознаване на сорта боб"
+    type: проект
+    level: средно
+    topics: [MLP, класификация]
+    file: projects/kazus-4-bean-shape-classifier.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, многокласова класификация (7 сорта).
+
+  - id: kazus-5
+    title: "Казус 5. Мобилна сигурност: разпознаване по походката"
+    type: проект
+    level: средно
+    topics: [MLP, класификация]
+    file: projects/kazus-5-gait-identification.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, многокласова класификация (30 души).
+
+  - id: kazus-6
+    title: "Казус 6. Медии: оценка в звезди по текста на ревю"
+    type: проект
+    level: средно
+    topics: [MLP, текст, регресия]
+    file: projects/kazus-6-review-star-rating.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: MLP, регресия или наредена класификация (1–10).
+
+  - id: kazus-7
+    title: "Казус 7. Здравеопазване: необичайни кръвни клетки"
+    type: проект
+    level: напреднали
+    topics: [CNN, автокодировчик, аномалии]
+    file: projects/kazus-7-malaria-anomaly-detection.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: CNN, откриване на аномалии с конволюционен автокодировчик.
+
+  - id: kazus-8
+    title: "Казус 8. Екология: човешкото въздействие по сателитни снимки"
+    type: проект
+    level: напреднали
+    topics: [CNN, изображения, класификация]
+    file: projects/kazus-8-landscape-human-impact-map.ipynb
+    template: true          # шаблон за попълване — без запазени резултати
+    summary: CNN, многокласова класификация (3 групи) и карта.
+
+  # -------------------------------------------------------- демонстрации
+  - id: zeitunts
+    title: Демонстрация ZeitunTS
+    type: демо
+    level: средно
+    topics: [времеви редове]
+    url: https://drive.google.com/file/d/1pxEb_zXNg1orppWO9i-mGC01gYk4jOlF/view?usp=drive_link
+    links:
+      - {title: "Данни BG40", url: "https://drive.google.com/file/d/1ADBty60P21sAm9qF6-Xx910sNdO05NBX/view?usp=drive_link"}
+      - {title: "Данни Norway GDP", url: "https://drive.google.com/file/d/1cD3ke3LowQNWNhx5s4AIZNl4ylQNkIC8/view?usp=drive_link"}
+
+  - id: activation-demo-1
+    title: Активационни функции — демонстрация 1
+    type: демо
+    level: начинаещи
+    topics: [активационни функции]
+    url: https://neuralpatterns.io/nn_tuner.html
+
+  - id: activation-demo-2
+    title: Активационни функции — демонстрация 2
+    type: демо
+    level: начинаещи
+    topics: [активационни функции]
+    url: https://neuralpatterns.io/hill_climber.html
+
+  - id: backprop-demo-1
+    title: Backpropagation — демонстрация 1
+    type: демо
+    level: средно
+    topics: [backpropagation]
+    url: https://hmkcode.com/ai/backpropagation-step-by-step/
+
+  - id: backprop-demo-2
+    title: Backpropagation — демонстрация 2
+    type: демо
+    level: средно
+    topics: [backpropagation]
+    url: https://xnought.github.io/backprop-explainer/
+
+  - id: gan-lab
+    title: Демонстрация GAN Lab
+    type: демо
+    level: средно
+    topics: [GAN, генеративни модели]
+    url: https://poloclub.github.io/ganlab/
+
+  - id: nn-svg
+    title: Онагледяване на структурата на ANN (NN-SVG)
+    type: демо
+    level: начинаещи
+    topics: [архитектури]
+    url: https://alexlenail.me/NN-SVG/index.html
+
+  # --------------------------------------------------------------- ресурси
+  - id: book-nn-ts-r
+    title: Neural Networks for Time Series Forecasting with R
+    type: ресурс
+    level: средно
+    topics: [книга, времеви редове, R]
+    url: https://drive.google.com/file/d/10OVHIE8k7BTMFu9dwQHepVNR1wGhWKB4/view?usp=drive_link
+
+  - id: book-nnfs
+    title: Neural Networks from Scratch in Python
+    type: ресурс
+    level: начинаещи
+    topics: [книга, Python]
+    url: https://drive.google.com/file/d/1WNINCGnErIYGzbq-LOIO3SzUKHOW3rzu/view?usp=drive_link
+
+  - id: book-ml-yearning
+    title: Machine Learning Yearning
+    type: ресурс
+    level: средно
+    topics: [книга]
+    url: https://drive.google.com/file/d/1XfzOQmP6ajN1qG1Pw74Z4puOg36WdABM/view?usp=sharing
+
+  - id: book-dl-illustrated
+    title: Deep Learning Illustrated
+    type: ресурс
+    level: начинаещи
+    topics: [книга]
+    url: https://drive.google.com/file/d/15nMWBKmEdOqKyJUZgB9KvgVqDnK1sEdA/view?usp=sharing
+
+  - id: paper-neucube
+    title: SNN & NeuCube
+    type: ресурс
+    level: напреднали
+    topics: [статия, SNN]
+    url: https://www.sciencedirect.com/science/article/pii/S0893608014000070
+    links:
+      - {title: "NeuCube", url: "https://kedri.aut.ac.nz/research-groups/neucube"}
+
+  - id: book-guide-ai
+    title: Guide to AI
+    type: ресурс
+    level: начинаещи
+    topics: [книга]
+    url: https://drive.google.com/file/d/1p9YEBe_wVpCCjaocSCy-5SDZOqDUaaix/view?usp=sharing
+
+  - id: book-udl
+    title: Understanding Deep Learning
+    type: ресурс
+    level: напреднали
+    topics: [книга]
+    url: https://udlbook.github.io/udlbook/
+
+  - id: zero-to-hero
+    title: Neural Networks — Zero to Hero (A. Karpathy)
+    type: ресурс
+    level: средно
+    topics: [курс, Python]
+    url: https://github.com/karpathy/nn-zero-to-hero
+
+  - id: video-playlist
+    title: Видео плейлист към курса
+    type: ресурс
+    level: начинаещи
+    topics: [видео]
+    url: https://youtube.com/playlist?list=PLX9ryRl9v7BAhjQ0bEoKJB5ctSUh0vs5g&si=9FPlrEL5914x-QRk
+
+  - id: nanochat
+    title: Nanochat (A. Karpathy)
+    type: ресурс
+    level: напреднали
+    topics: [LLM, код]
+    url: https://github.com/karpathy/nanochat
+
+  # ------------------------------------------------- публикации на автора
+  #  PDF файловете са в docs/publications/ (име: автори_ключова-дума_година.pdf)
+  - id: pub-ann-economic-tasks
+    title: "Използване на невронни мрежи за решаване на икономически задачи"
+    type: публикация
+    level: начинаещи
+    topics: [статия, икономика, основи]
+    file: publications/vasilev-marchev_ann-economic-tasks_2006.pdf
+    summary: "В. Василев, А. Марчев, мл. (2006) — обзор на видовете невронни мрежи и приложението им в икономиката."
+    related: [lecture-slides]
+
+  - id: pub-ann-bitcoin
+    title: "Невронно моделиране на комплексни динамични системи чрез ендогенни фактори (офертни цени на BTC)"
+    type: публикация
+    level: средно
+    topics: [статия, времеви редове, backpropagation, криптовалути]
+    file: publications/piryankova-marchev_ann-bitcoin-offer-prices_2019.pdf
+    summary: "М. Пирянкова, А. Марчев (2019) — прогноза на ask/bid цените на Bitcoin с backpropagation ANN по пазарна дълбочина."
+    related: [crypto-backprop, backprop-multi]
+
+  - id: pub-ann-credit-scoring
+    title: "On the Application of Neural Networks in Credit Scoring: A Case-study Analysis"
+    type: публикация
+    level: средно
+    topics: [статия, MLP, класификация, финанси]
+    file: publications/penchev-marchev_ann-credit-scoring_2024.pdf
+    summary: "N. Penchev, A. Marchev, Jr. — IEEE 12th International Conference on Intelligent Systems (IS), 2024."
+    related: [kazus-1]
+
+  - id: pub-gan-anonymization
+    title: "Methodological Considerations for Anonymizing Tabular Data Using GANs"
+    type: публикация
+    level: напреднали
+    topics: [статия, GAN, генеративни модели, анонимизация]
+    file: publications/marchev-marchev_gan-tabular-anonymization_2024.pdf
+    summary: "A. Marchev, Jr., V. Marchev — ICACS 2024 (ACM), Hong Kong."
+    related: [gan-tabular, gan-lab]
+
+  - id: pub-lstm-transport
+    title: "Forecasting of Event-driven Processes Using LSTM Network: Time of Arrival of On-demand City Transport"
+    type: публикация
+    level: напреднали
+    topics: [статия, RNN, LSTM, времеви редове]
+    file: publications/marchev-lomev_lstm-transport-arrival_2024.pdf
+    summary: "A. Marchev, Jr., B. Lomev — IOP Conf. Ser.: Mater. Sci. Eng. 1317 (2024) 012006, open access."
+    related: [architectures, kazus-3]
+
+  - id: pub-neat-pspace
+    title: "Testing the NEAT Algorithm on a PSPACE-Complete Problem"
+    type: публикация
+    level: напреднали
+    topics: [статия, невроеволюция, NEAT]
+    file: publications/marchev-lyubchev-penchev_neat-pspace-complete_2024.pdf
+    summary: "A. Marchev, Jr., D. Lyubchev, N. Penchev — Springer LNAI, 2024. Невроеволюция на топологии върху PSPACE-пълна задача."
+    related: [architectures]
+
+  - id: pub-neat-revisited
+    title: "Revisiting and Improving the NEAT Algorithm"
+    type: публикация
+    level: напреднали
+    topics: [статия, невроеволюция, NEAT]
+    file: publications/lyubchev-marchev_neat-revisited_2025.pdf
+    summary: "D. Lyubchev, A. Marchev, Jr. — IEEE SMC 2025, Vienna."
+    related: [architectures, pub-neat-pspace]
+
+  - id: pub-neads-modeling
+    title: "NEADS — an Improved Neuro-Evolution Method for Self-perfecting Modeling"
+    type: публикация
+    level: напреднали
+    topics: [статия, невроеволюция, NEAT]
+    file: publications/lyubchev-marchev_neads-self-perfecting-modeling_2026.pdf
+    summary: "D. Lyubchev, A. Marchev, Jr. — IEEE ICARAI 2026."
+    related: [pub-neat-revisited]
+
+  - id: pub-neads-scheduling
+    title: "Improving NEAT for Constrained Workload Scheduling via Adaptive Dual-Space Neuroevolution (NEADS)"
+    type: публикация
+    level: напреднали
+    topics: [статия, невроеволюция, NEAT, оптимизация]
+    file: publications/lyubchev-marchev_neads-workload-scheduling_2026.pdf
+    summary: "D. Lyubchev, A. Marchev, Jr. — ICECET 2026, Rome."
+    related: [pub-neads-modeling]

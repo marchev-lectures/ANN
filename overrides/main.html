@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if page.meta and page.meta.unit %}
+    {% include "partials/unit-box.html" %}
+  {% endif %}
+  {{ super() }}
+  {% if page.meta and page.meta.unit %}
+    <nav class="unit-pathnav" data-unit="{{ page.meta.unit.id }}" aria-label="Учебна програма"></nav>
+  {% endif %}
+{% endblock %}

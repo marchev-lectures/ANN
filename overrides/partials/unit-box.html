@@ -1,0 +1,49 @@
+{% set u = page.meta.unit %}
+<aside class="unit-box" data-unit="{{ u.id }}">
+  <div class="unit-box__head">
+    <span class="type-chip">{{ u.type_icon }} {{ u.type }}</span>
+    <span class="lvl-badge" style="--lvl:{{ u.color }}">{{ u.level }}</span>
+    {% if u.time %}<span class="unit-time">⏱ {{ u.time }}</span>{% endif %}
+    <span class="unit-box__context"></span>
+    <label class="done-toggle" title="Отбележете, когато приключите с тази единица">
+      <input type="checkbox" class="done-checkbox" data-unit="{{ u.id }}"> Готово
+    </label>
+  </div>
+  {% if u.summary %}<p class="unit-box__summary">{{ u.summary }}</p>{% endif %}
+  {% if u.goals %}
+  <div class="unit-box__goals">
+    <strong>Цели:</strong>
+    <ul>{% for g in u.goals %}<li>{{ g }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if u.related %}
+  <div class="unit-box__related">
+    <strong>Свързани:</strong>
+    {% for r in u.related %}
+      <a href="{{ r.url }}"{% if r.external %} target="_blank" rel="noopener"{% endif %}>{{ r.icon }} {{ r.title }}</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if u.buttons or u.links %}
+  <div class="unit-box__actions">
+    {% for b in u.buttons %}
+      <a class="md-button md-button--small {% if loop.first %}md-button--primary{% endif %}" href="{{ b.url }}"
+         {% if b.download %}download{% else %}target="_blank" rel="noopener"{% endif %}>{{ b.title }}</a>
+    {% endfor %}
+    {% for l in u.links %}
+      <a class="md-button md-button--small" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.title }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if u.videos %}
+  <div class="unit-box__videos">
+    {% for v in u.videos %}
+    <figure class="video-embed"><div class="video-embed__frame">
+      <iframe src="{{ v }}" title="Видео {{ loop.index }}" loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <script type="application/json" class="unit-contexts">{{ u.contexts_json }}</script>
+</aside>

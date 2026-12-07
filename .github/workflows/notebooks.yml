@@ -1,0 +1,51 @@
+name: Изпълни тетрадките
+
+# Ръчен бутон: Actions → „Изпълни тетрадките“ → Run workflow.
+# Изпълнява тетрадките с execute: true в catalog.yml (или посочената),
+# записва резултатите в тях, прави commit и публикува сайта.
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Само тази тетрадка (напр. docs/case-studies/gan-tabular-data.ipynb); празно = всички с execute: true"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: notebooks
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-notebooks.txt
+      - name: Изпълнение
+        env:
+          NB_PATH: ${{ inputs.path }}
+        run: |
+          if [ -n "$NB_PATH" ]; then python scripts/run_notebooks.py "$NB_PATH"; else python scripts/run_notebooks.py; fi
+      - name: Запис на резултатите
+        if: always()
+        run: |
+          if git diff --quiet -- docs; then echo "Няма промени"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Изпълнени тетрадки"
+          git push
+
+  publish:
+    needs: run
+    if: always()
+    uses: ./.github/workflows/deploy.yml

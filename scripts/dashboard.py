@@ -1,0 +1,160 @@
+"""Локален контролен панел (стартира се с ./main.sh).
+
+Бутони за всичко: проверка, преобразуване, преглед на сайта, редактор на
+картата, публикуване. Работи само на вашия компютър (127.0.0.1).
+"""
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+import main as ann
+
+ROOT = ann.ROOT
+HTML = Path(__file__).resolve().parent / "dashboard" / "index.html"
+LOCK = threading.Lock()
+PROCS: dict = {}
+LAST: dict = {"results": [], "time": None}
+
+STEPS = {
+    "git": lambda: ann.step_git(True),
+    "pptx": ann.step_pptx,
+    "catalog": ann.step_catalog,
+    "size": ann.step_size,
+    "notebooks": ann.step_notebooks,
+    "build": ann.step_build,
+}
+
+
+def _alive(name):
+    p = PROCS.get(name)
+    return p is not None and p.poll() is None
+
+
+def start_proc(name):
+    if _alive(name):
+        return
+    env = dict(os.environ, JUPYTER_PLATFORM_DIRS="1")
+    if name == "preview":
+        cmd = [sys.executable, "-m", "mkdocs", "serve", "-a", "127.0.0.1:8000"]
+    else:
+        cmd = [sys.executable, "scripts/map_editor.py", "--no-browser"]
+    PROCS[name] = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def stop_proc(name):
+    p = PROCS.get(name)
+    if p and p.poll() is None:
+        try:
+            os.killpg(p.pid, signal.SIGINT)  # graceful: mkdocs removes its temp folder
+            p.wait(timeout=5)
+        except Exception:
+            p.terminate()
+    PROCS.pop(name, None)
+
+
+def status() -> dict:
+    st = ann.git_state()
+    return {
+        "git": st,
+        "unregistered": ann.unregistered(),
+        "pptx": [p.relative_to(ROOT).as_posix() for p in ann.DOCS.rglob("*.pptx")
+                 if not p.with_suffix(".md").exists()],
+        "large": [{"file": f, "mb": round(mb, 1)} for f, mb in ann.large_files()],
+        "preview": _alive("preview"),
+        "editor": _alive("editor"),
+        "last": LAST,
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path in ("/", "/index.html"):
+            body = HTML.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if u.path == "/api/status":
+            return self._json(status())
+        self._json({"error": "not found"}, 404)
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        n = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(n).decode("utf-8") or "{}") if n else {}
+        parts = u.path.strip("/").split("/")
+        if parts[:1] == ["api"] and len(parts) == 3 and parts[1] in ("preview", "editor"):
+            (start_proc if parts[2] == "start" else stop_proc)(parts[1])
+            time.sleep(1.5 if parts[2] == "start" else 0.2)
+            return self._json(status())
+        if not LOCK.acquire(blocking=False):
+            return self._json({"error": "Друга операция още работи — изчакайте."}, 409)
+        try:
+            if u.path == "/api/check":
+                res = ann.check_all(pull=not body.get("offline"))
+            elif parts[:2] == ["api", "step"] and len(parts) == 3 and parts[2] in STEPS:
+                res = [STEPS[parts[2]]()]
+            elif u.path == "/api/publish":
+                res = ann.check_all(pull=True)
+                if any(r["status"] == "error" for r in res):
+                    res.append(ann.result("публикуване", "error", ["Има грешки — нищо не е публикувано."]))
+                else:
+                    res.append(ann.step_publish(body.get("message", "")))
+            else:
+                return self._json({"error": "unknown"}, 404)
+            LAST.update(results=res, time=time.strftime("%H:%M:%S"))
+            return self._json(status())
+        finally:
+            LOCK.release()
+
+
+def serve(port: int = 8790, open_browser: bool = True):
+    srv = None
+    for p in range(port, port + 20):
+        try:
+            srv = ThreadingHTTPServer(("127.0.0.1", p), Handler)
+            port = p
+            break
+        except OSError:
+            continue
+    if srv is None:
+        print("Няма свободен порт за контролния панел.", file=sys.stderr)
+        return 1
+    url = f"http://127.0.0.1:{port}/"
+    print(f"\n  Контролен панел:  {url}\n  (Ctrl+C за изход — спира и прегледа, и редактора)\n", flush=True)
+    if open_browser and not os.environ.get("ANN_NO_BROWSER"):
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nДовиждане!")
+    finally:
+        for name in list(PROCS):
+            stop_proc(name)
+    return 0

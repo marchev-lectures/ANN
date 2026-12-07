@@ -1,0 +1,21 @@
+# Шаблон за нова учебна програма — копирайте в paths/<id>.yml
+id: example
+title: Нова учебна програма
+order: 10
+level: начинаещи
+description: >
+  Кратко описание за началната страница.
+color: "#8e24aa"         # цвят на пътя в общата карта
+
+modules:
+  - title: Първи модул
+    steps:
+      - bug-brain
+      - tf-playground
+    optional: [activation-demo-1]
+  - title: Втори модул
+    steps:
+      - choose: [kazus-1, kazus-2]    # по избор
+
+edges: []
+hide_edges: []

@@ -1,0 +1,11 @@
+# Пакети за изпълнение на тетрадките в GitHub (бутон „Изпълни тетрадките“).
+# Добавете тук всичко, което тетрадките ви импортират.
+ipykernel
+nbclient
+nbformat
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+tensorflow-cpu

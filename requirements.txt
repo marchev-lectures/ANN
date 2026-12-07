@@ -1,0 +1,10 @@
+# Сайт (MkDocs 2.x е несъвместим с плъгините и темата — оставаме на 1.x)
+mkdocs>=1.6,<2
+mkdocs-material>=9.6,<10
+mkdocs-jupyter>=0.25,<0.27
+nbconvert>=7
+pyyaml>=6
+# PowerPoint (.pptx) -> редактируема Markdown страница (scripts/pptx_to_md.py)
+python-pptx>=1.0
+# Скриптове (отключване, визуален редактор) — запазват коментарите в YAML
+ruamel.yaml>=0.18
