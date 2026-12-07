@@ -17,6 +17,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "hooks"))
+from i18n import lang_of as _lang_of, tr as _tr  # noqa: E402
+_LANG = _lang_of(ROOT)
+_print = print
+
+
+def print(*args, **kw):  # noqa: A001 — messages follow the course language
+    _print(*[_tr(_LANG, str(a)) for a in args], **kw)
+
 
 
 def rel(f: Path) -> str:

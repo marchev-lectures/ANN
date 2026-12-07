@@ -14,10 +14,23 @@
   let model = null, catalog = [], levels = [];
   let dirty = new Set(), mapDirty = false;
   let cy = null, arrowMode = false, arrowFrom = null;
+  // Interface language: Bulgarian source, English via a phrase table from the server.
+  let TOOL = [];
+  function setTool(map) { TOOL = Object.keys(map || {}).sort((a, b) => b.length - a.length).map((k) => [k, map[k]]); translateDom(document.body); }
+  function trText(s) { if (!TOOL.length || !s) return s; for (const [k, v] of TOOL) if (s.includes(k)) s = s.split(k).join(v); return s; }
+  function translateDom(root) {
+    if (!TOOL.length) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) { const t = trText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+    root.querySelectorAll("[title],[placeholder]").forEach((el) => {
+      for (const a of ["title", "placeholder"]) if (el.hasAttribute(a)) el.setAttribute(a, trText(el.getAttribute(a)));
+    });
+  }
+  
 
   const byId = (id) => catalog.find((u) => u.id === id) || { id, title: id };
   const label = (id) => { const u = byId(id); return u.title + (u.hidden ? " (скрита)" : ""); };
-  const status = (t, cls) => { const el = $("#status"); el.textContent = t; el.className = cls || ""; };
+  const status = (t, cls) => { const el = $("#status"); el.textContent = trText(t); el.className = cls || ""; };
   const isDirty = () => dirty.size > 0 || mapDirty;
   const markPath = () => { dirty.add(sel); status("● незапазени промени"); };
   const markMap = () => { mapDirty = true; status("● незапазени промени"); };
@@ -26,6 +39,10 @@
   async function load() {
     const d = await (await fetch("/api/data")).json();
     catalog = d.catalog; levels = d.levels;
+    window.KITTIE_I18N = d.js_i18n || {};
+    window.kt = (k, kw) => { let s = window.KITTIE_I18N[k] || k; for (const a in (kw || {})) s = s.split("{" + a + "}").join(kw[a]); return s; };
+    document.documentElement.lang = d.lang || "bg";
+    setTool(d.tool_en);
     P = {}; files = {}; order = [];
     d.paths.forEach((p) => {
       order.push(p.id); files[p.id] = p.file;
@@ -163,6 +180,7 @@
     renderModules();
     renderHiddenEdges();
     renderGraph(fit);
+    translateDom(document.body);
   }
 
   function renderPathCard() {
@@ -215,6 +233,7 @@
           <button class="mini" data-act="mod-down" data-m="${mi}" title="Модулът надолу">↓</button>
           <button class="mini" data-act="mod-del" data-m="${mi}" title="Изтрий модула">🗑</button></div>${steps}${opt}</div>`;
     }).join("") || '<p class="hint">Няма модули — добавете първия.</p>';
+    setTimeout(() => translateDom($("#panel")), 0);
     $("#target-module").innerHTML = st.modules.map((m, i) => `<option value="${i}">в модул: ${esc(m.title)}</option>`).join("");
     renderUnitSelect();
   }

@@ -1,0 +1,57 @@
+# ============================================================================
+#  CATALOG OF LEARNING UNITS
+#  What each unit is (lesson, exercise, case, ...). How units are arranged
+#  into curricula is described in paths/. Guide: docs/instructors/adding-units.md
+# ============================================================================
+
+# --- Levels (colour of badges and map borders) -----------------------------
+levels:
+  beginner:     {color: "#2e7d32", label: "Beginner"}
+  intermediate: {color: "#ef8f00", label: "Intermediate"}
+  advanced:     {color: "#c62828", label: "Advanced"}
+
+# --- Types of units ---------------------------------------------------------
+#  folder: folder in docs/ for files of this type
+#  shape:  node shape in the map (ellipse, round-rectangle, diamond, hexagon,
+#          triangle, star, barrel, vee, octagon)
+types:
+  lesson:      {title: "Lessons",      folder: lessons,      shape: ellipse,         icon: "📘"}
+  exercise:    {title: "Exercises",    folder: exercises,    shape: round-rectangle, icon: "✍️"}
+  case:        {title: "Case studies", folder: case-studies, shape: diamond,         icon: "🔍"}
+  project:     {title: "Projects",     folder: projects,     shape: hexagon,         icon: "👥"}
+  demo:        {title: "Demos",        folder: demos,        shape: triangle,        icon: "🎛️"}
+  resource:    {title: "Resources",    folder: resources,    shape: barrel,          icon: "📚"}
+  publication: {title: "Publications by the author", folder: publications, shape: star, icon: "📄", role: publications}
+
+# --- Units ------------------------------------------------------------------
+#  Required: id, title, type, level and (file OR url)
+#  Optional: topics, time, summary, goals, links, videos, related, hidden,
+#            template, execute, embed, page, width/height (Flash)
+units:
+
+  - id: example-lesson
+    title: Example lesson
+    type: lesson
+    level: beginner
+    topics: [introduction]
+    file: lessons/example-lesson.md
+    time: 45 min
+    summary: Shows what a lesson looks like — replace it with your content.
+    goals:
+      - Explore what the site can do
+
+  - id: example-demo
+    title: Example interactive demo
+    type: demo
+    level: beginner
+    topics: [introduction]
+    url: https://playground.tensorflow.org/
+    summary: An external resource gets its own page with an “Open ↗” button.
+
+  - id: example-video
+    title: Example video
+    type: resource
+    level: beginner
+    topics: [video]
+    url: https://www.youtube.com/watch?v=aircAruvnKk
+    summary: YouTube links are embedded as a video player.

@@ -22,7 +22,7 @@ types:
   проект:     {title: "Екипни проекти", folder: projects,     shape: hexagon,         icon: "👥"}
   демо:       {title: "Демонстрации",   folder: demos,        shape: triangle,        icon: "🎛️"}
   ресурс:     {title: "Ресурси",        folder: resources,    shape: barrel,          icon: "📚"}
-  публикация: {title: "Публикации на автора", folder: publications, shape: star,     icon: "📄"}
+  публикация: {title: "Публикации на автора", folder: publications, shape: star,     icon: "📄", role: publications}
 
 # --- Единици ----------------------------------------------------------------
 #  Задължителни полета: id, title, type, level и (file ИЛИ url)

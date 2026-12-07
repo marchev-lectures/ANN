@@ -105,6 +105,19 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let state = null;
+// Interface language: Bulgarian source, English via a phrase table from the server.
+let TOOL = [];
+function setTool(map) { TOOL = Object.keys(map || {}).sort((a, b) => b.length - a.length).map((k) => [k, map[k]]); translateDom(document.body); }
+function trText(s) { if (!TOOL.length || !s) return s; for (const [k, v] of TOOL) if (s.includes(k)) s = s.split(k).join(v); return s; }
+function translateDom(root) {
+  if (!TOOL.length) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const t = trText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
+  root.querySelectorAll("[title],[placeholder]").forEach((el) => {
+    for (const a of ["title", "placeholder"]) if (el.hasAttribute(a)) el.setAttribute(a, trText(el.getAttribute(a)));
+  });
+}
+
 
 function busy(on) {
   $("#busy").classList.toggle("on", on);
@@ -126,6 +139,7 @@ function alertBox(t) { $("#results").insertAdjacentHTML("afterbegin", `<div clas
 
 function render(d) {
   state = d;
+  if (d.lang) document.documentElement.lang = d.lang;
   if (d.brand && !brandTouched) { $("#b-color").value = d.brand.color; $("#b-accent").value = d.brand.accent;
     $("#b-current").textContent = d.brand.logo ? "текущо лого: " + d.brand.logo : "без собствено лого"; }
   if (d.site) { $("#site-name").textContent = d.site.name; document.title = "Kittie · " + d.site.name; $("#pv-link").href = d.site.preview; }
@@ -150,6 +164,7 @@ function render(d) {
     $("#results").innerHTML = `<p class="muted">Последно изпълнение: ${esc(d.last.time)}</p>` +
       d.last.results.map((r) => `<div class="step ${r.status}"><b>${{ok:"✓",warn:"!",error:"✗"}[r.status]} ${esc(r.step)}</b><div>${r.lines.map(esc).join("\n")}</div></div>`).join("");
   }
+  if (d.tool_en && !TOOL.length && Object.keys(d.tool_en).length) setTool(d.tool_en); else translateDom(document.body);
 }
 
 let brandTouched = false;

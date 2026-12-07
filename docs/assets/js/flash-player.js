@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   let loading = null;
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
 
   function loadRuffle(url) {
     if (window.RufflePlayer && window.RufflePlayer.newest) return Promise.resolve();
@@ -38,7 +39,7 @@
       await player.ruffle().load(new URL(el.dataset.src, location.href).href);
     } catch (e) {
       console.error("flash", e);
-      el.innerHTML = '<div class="swf-player__placeholder">Flash анимацията не може да се зареди — изтеглете файла с бутона по-горе.</div>';
+      el.innerHTML = `<div class="swf-player__placeholder">${kt("flash.error")}</div>`;
     }
   }
 
@@ -59,7 +60,7 @@
     if (!img || document.body.classList.contains("presenting")) return;
     box = document.createElement("div");
     box.className = "zoom-box";
-    box.title = "Кликнете или натиснете Esc, за да затворите";
+    box.title = window.kt ? window.kt("zoom.close") : "";
     box.innerHTML = `<img src="${img.currentSrc || img.src}" alt="${img.alt || ""}">`;
     document.body.appendChild(box);
   });

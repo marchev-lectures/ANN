@@ -3,6 +3,8 @@
  */
 (function () {
   "use strict";
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
+
   const KEY = "ann-hide-sidebars";
   const apply = (on) => document.body.classList.toggle("hide-sidebars", on);
   const isOn = () => localStorage.getItem(KEY) === "1";
@@ -22,7 +24,7 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "md-header__button sidebar-button";
-    b.title = "Скрий / покажи страничните панели (H)";
+    b.title = kt("side.title");
     b.setAttribute("aria-label", b.title);
     b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M3 4h18v16H3V4m2 2v12h3V6H5m5 0v12h4V6h-4m6 0v12h3V6h-3Z"/></svg>';
     b.addEventListener("click", toggle);

@@ -1,5 +1,6 @@
 /* "Готово ✓" tracking — stored only in this browser (localStorage). */
 (function () {
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
   // one key per course site (several courses can live on the same github.io domain)
   const SITE = (location.pathname.split("/").filter(Boolean)[0] || "site").toLowerCase();
   const KEY = SITE + ":done";
@@ -34,7 +35,7 @@
       const pct = ids.length ? Math.round((100 * n) / ids.length) : 0;
       pp.querySelector(".path-progress__bar span").style.width = pct + "%";
       pp.querySelector(".path-progress__label").textContent =
-        ids.length ? `Готови: ${n} от ${ids.length} достъпни единици (${pct}%)` : "Все още няма отключени единици.";
+        ids.length ? kt("done_n", { n, t: ids.length, p: pct }) : kt("none_unlocked");
     });
   }
 
@@ -42,7 +43,7 @@
     return list.map((r) => r.locked
       ? `<span class="unit-locked">🔒 ${esc(r.title)}</span>`
       : `<a href="${esc(r.url)}"${r.external ? ' target="_blank" rel="noopener"' : ""}>${esc(r.title)}</a>`
-    ).join(" <em>или</em> ");
+    ).join(` <em>${kt("or")}</em> `);
   }
 
   function pathNav() {
@@ -62,14 +63,14 @@
         ? `<select class="ctx-select">${keys.map((k) => `<option value="${k}"${k === key ? " selected" : ""}>${esc(ctxs[k].title)}</option>`).join("")}</select>`
         : `<a href="${esc(c.url)}">${esc(c.title)}</a>`;
       box.querySelector(".unit-box__context").innerHTML =
-        `<span class="ctx-label">Стъпка ${c.step}/${c.steps} в</span> ${sel}`;
+        `<span class="ctx-label">${kt("step_in", { s: c.step, t: c.steps })}</span> ${sel}`;
       const s = box.querySelector(".ctx-select");
       if (s) s.onchange = () => { key = s.value; ANN.setContext(key); render(); };
       if (nav) {
         nav.innerHTML =
-          `<div class="unit-pathnav__prev">${c.prev.length ? "← Предишна стъпка: " + refLinks(c.prev) : ""}</div>` +
+          `<div class="unit-pathnav__prev">${c.prev.length ? kt("prev") + refLinks(c.prev) : ""}</div>` +
           `<div class="unit-pathnav__up"><a href="${esc(c.url)}">${esc(c.title)}</a></div>` +
-          `<div class="unit-pathnav__next">${c.next.length ? "Следваща стъпка: " + refLinks(c.next) + " →" : "Край на програмата 🎉"}</div>`;
+          `<div class="unit-pathnav__next">${c.next.length ? kt("next") + refLinks(c.next) + " →" : kt("end")}</div>`;
       }
     }
     render();

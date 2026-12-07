@@ -25,6 +25,9 @@
     };
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
+  const SHAPE = { "ellipse": "●", "round-rectangle": "■", "rectangle": "■", "diamond": "◆", "hexagon": "⬢",
+    "triangle": "▲", "barrel": "▮", "star": "★", "octagon": "⯃", "vee": "▼" };
   const doneSet = () => (window.ANN && ANN.done ? ANN.done() : new Set());
 
   /* ------------------------------------------------------------ elements */
@@ -97,12 +100,12 @@
         <div class="cmap-legend__body">
           <div class="cmap-legend__title">${esc(p.title)}</div>
           ${p.description ? `<div class="cmap-legend__desc">${esc(p.description)}</div>` : ""}
-          <div class="cmap-legend__meta">${all} стъпки${fin ? ` · готови ${fin}` : ""}${p.href ? ` · <a href="${esc(p.href)}">към програмата →</a>` : ""}</div>
+          <div class="cmap-legend__meta">${kt("map.steps", { n: all })}${fin ? " · " + kt("map.done", { n: fin }) : ""}${p.href ? ` · <a href="${esc(p.href)}">${kt("map.goto")}</a>` : ""}</div>
         </div></li>`;
     }).join("");
-    return `<div class="cmap-legend__head"><strong>Учебни програми</strong>
-      <button type="button" class="cmap-legend__all"${focus ? "" : " hidden"}>Покажи всички</button>
-      <span class="cmap-legend__hint">светещ възел = следваща стъпка · пунктир = допълнително · точки = добавена връзка</span></div>
+    return `<div class="cmap-legend__head"><strong>${kt("map.curricula")}</strong>
+      <button type="button" class="cmap-legend__all"${focus ? "" : " hidden"}>${kt("map.showall")}</button>
+      <span class="cmap-legend__hint">${kt("map.hint")}</span></div>
       <ul class="cmap-legend__list">${items}</ul>`;
   }
 
@@ -115,11 +118,11 @@
     bar.className = "cmap__bar";
     bar.innerHTML =
       (model.runTitle ? `<strong class="cmap__run">${esc(model.runTitle)}</strong>` : "") +
-      `<button type="button" data-act="in" title="Увеличи">＋</button>` +
-      `<button type="button" data-act="out" title="Намали">－</button>` +
-      `<button type="button" data-act="fit" title="Цялата карта">⤢</button>` +
-      `<button type="button" data-act="full" title="Цял екран (за проектор)">⛶</button>` +
-      `<span class="cmap__legend">● урок ■ упражнение ◆ казус ⬢ проект ▲ демо · рамка = ниво</span>`;
+      `<button type="button" data-act="in" title="${kt("map.zoomin")}">＋</button>` +
+      `<button type="button" data-act="out" title="${kt("map.zoomout")}">－</button>` +
+      `<button type="button" data-act="fit" title="${kt("map.fit")}">⤢</button>` +
+      `<button type="button" data-act="full" title="${kt("map.full")}">⛶</button>` +
+      `<span class="cmap__legend">${(model.types || []).filter((tp) => model.nodes.some((n) => n.type === tp.name)).map((tp) => `${SHAPE[tp.shape] || "●"} ${esc(tp.name)}`).join(" ")} · ${kt("map.border")}</span>`;
     const canvas = document.createElement("div");
     canvas.className = "cmap__canvas";
     const tip = document.createElement("div");
@@ -189,11 +192,11 @@
       const routes = d.paths.map((pid) => {
         const p = model.paths.find((x) => x.id === pid);
         const st = d.steps[pid];
-        return `<span style="color:${esc(p.color)}">●</span> ${esc(p.title.split(" — ")[0])}${st ? ` — стъпка ${st}` : " — допълнително"}`;
+        return `<span style="color:${esc(p.color)}">●</span> ${esc(p.title.split(" — ")[0])}${st ? " — " + kt("map.step", { n: st }) : " — " + kt("map.optional")}`;
       }).join("<br>");
       tip.innerHTML = `<strong>${esc(d.title)}</strong><br>${esc(d.icon)} ${esc(d.type)} · <span style="color:${esc(d.color)}">${esc(d.levelLabel)}</span>` +
         (d.time ? ` · ⏱ ${esc(d.time)}` : "") + `<br>${routes}` +
-        (d.locked ? "<br>🔒 Все още не е отключена" : (d.external ? "<br>↗ външна връзка" : ""));
+        (d.locked ? "<br>" + kt("map.locked") : (d.external ? "<br>" + kt("map.external") : ""));
       tip.hidden = false;
       const p = ev.renderedPosition;
       tip.style.left = Math.min(p.x + 16, canvas.clientWidth - 260) + "px";

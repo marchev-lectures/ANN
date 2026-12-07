@@ -4,6 +4,8 @@
  */
 (function () {
   "use strict";
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
+
   const VENDOR = new URL("../vendor/", document.currentScript.src).href;
   let lib = null;
 
@@ -21,11 +23,11 @@
     const src = new URL(el.dataset.src, location.href).href;
     el.innerHTML =
       '<div class="pdf-viewer__bar">' +
-      '<button type="button" data-z="-1" title="Намали">－</button>' +
-      '<button type="button" data-z="0" title="По ширина">⇔</button>' +
-      '<button type="button" data-z="1" title="Увеличи">＋</button>' +
-      '<button type="button" data-full title="Цял екран">⛶ Цял екран</button>' +
-      '<span class="pdf-viewer__info">Зареждане…</span></div>' +
+      `<button type="button" data-z="-1" title="${kt("pdf.zoomout")}">－</button>` +
+      `<button type="button" data-z="0" title="${kt("pdf.fit")}">⇔</button>` +
+      `<button type="button" data-z="1" title="${kt("pdf.zoomin")}">＋</button>` +
+      `<button type="button" data-full>${kt("pdf.full")}</button>` +
+      `<span class="pdf-viewer__info">${kt("pdf.loading")}</span></div>` +
       '<div class="pdf-viewer__pages"></div>';
     const info = el.querySelector(".pdf-viewer__info");
     const pagesEl = el.querySelector(".pdf-viewer__pages");
@@ -33,7 +35,7 @@
     try {
       doc = await (await pdfjs()).getDocument(src).promise;
     } catch (e) {
-      info.textContent = "Прегледът не може да се зареди — използвайте бутона „Изтегли“.";
+      info.textContent = kt("pdf.error");
       console.error("pdf preview", e);
       return;
     }
@@ -77,7 +79,7 @@
       entries.forEach((en) => {
         if (en.isIntersecting) {
           render(en.target);
-          info.textContent = `Страница ${en.target.dataset.page} от ${doc.numPages}`;
+          info.textContent = kt("pdf.page", { n: en.target.dataset.page, t: doc.numPages });
         }
       });
     }, { root: null, rootMargin: "400px 0px" });
@@ -89,7 +91,7 @@
       pagesEl.appendChild(slot);
       slots.push(slot);
     }
-    info.textContent = `${doc.numPages} стр.`;
+    info.textContent = kt("pdf.pages", { t: doc.numPages });
     layout();
 
     el.querySelector(".pdf-viewer__bar").addEventListener("click", (e) => {

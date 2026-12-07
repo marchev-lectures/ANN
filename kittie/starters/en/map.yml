@@ -1,0 +1,7 @@
+# ============================================================================
+#  SHARED MAP
+#  All units of the curricula share one space; every curriculum is a coloured path.
+#  Positions are filled in by the visual editor (./edit-map.sh); units
+#  without a position are arranged automatically by similarity.
+# ============================================================================
+positions: {}

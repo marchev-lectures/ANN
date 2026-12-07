@@ -31,20 +31,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annlib import (CourseData, CourseDataError, global_model, is_external, load_map, media_kind,  # noqa: E402
                     page_src, preview_embed, video_embed)
 import pptx2md  # noqa: E402
+from i18n import JS as JS_STRINGS, lang_of, t as _t  # noqa: E402
 
 log = logging.getLogger("mkdocs.hooks.catalog")
 
 STATE: dict = {}
 
 INSTRUCTOR_PAGES = [
-    ("Въведение", "instructors/index.md"),
-    ("Работен процес (./main.sh)", "instructors/workflow.md"),
-    ("Добавяне на методическа единица", "instructors/adding-units.md"),
-    ("Проектиране на програма", "instructors/designing-curricula.md"),
-    ("Провеждане на курс", "instructors/running-a-course.md"),
-    ("Преподаване и самостоятелна работа", "instructors/teaching-modes.md"),
-    ("Справочник catalog.yml", "instructors/catalog-reference.md"),
+    ("instr.index", "instructors/index.md"),
+    ("instr.workflow", "instructors/workflow.md"),
+    ("instr.adding", "instructors/adding-units.md"),
+    ("instr.designing", "instructors/designing-curricula.md"),
+    ("instr.running", "instructors/running-a-course.md"),
+    ("instr.modes", "instructors/teaching-modes.md"),
+    ("instr.reference", "instructors/catalog-reference.md"),
 ]
+
+
+def T(key: str, **kw) -> str:
+    return _t(STATE.get("lang", "bg"), key, **kw)
 
 
 def _show_all() -> bool:
@@ -60,6 +65,7 @@ def _type_index(t: dict) -> str:
 # ==========================================================================
 def on_config(config, **kwargs):
     root = Path(config.config_file_path).resolve().parent
+    STATE["lang"] = lang_of(root)
     data = CourseData(root=root, docs_dir=Path(config.docs_dir), apply_hidden=not _show_all())
     try:
         # validate on the full data (hidden units included)
@@ -68,8 +74,10 @@ def on_config(config, **kwargs):
         raise PluginError(str(e))
     show_all = _show_all()
     published = data.published(show_all)
+    lang = STATE.get("lang", "bg")
     STATE.clear()
     STATE.update(
+        lang=lang,
         data=data,
         show_all=show_all,
         published=published,
@@ -77,19 +85,23 @@ def on_config(config, **kwargs):
         repo=_repo_slug(config),
     )
     for uid in data.auto_units:
-        log.info("Нова публикация без запис в catalog.yml: docs/%s (id: %s) — добавете запис за заглавие и related",
-                 data.units[uid]["file"], uid)
+        log.info(T("log.newpub"), data.units[uid]["file"], uid)
     if show_all:
-        log.warning("SHOW_ALL=1: публикувани са ВСИЧКИ единици (преглед)")
+        log.warning(T("log.showall"))
+    config.extra["kittie_i18n"] = JS_STRINGS.get(STATE["lang"], JS_STRINGS["bg"])
+    config.extra["kittie_ui"] = {
+        "done": T("box.done"), "done_title": T("box.done.title"), "goals": T("box.goals"),
+        "related": T("box.related"), "video": T("video"), "curriculum": T("page.run.curriculum"),
+    }
 
-    nav: List[dict] = [{"Начало": "index.md"}]
-    cur = [{"Карта на програмите": "map.md"}]
+    nav: List[dict] = [{T("nav.home"): "index.md"}]
+    cur = [{T("nav.map"): "map.md"}]
     for pid, p in data.paths.items():
         cur.append({p.get("title", pid): f"curricula/{pid}.md"})
-    nav.append({"Учебни програми": cur})
+    nav.append({T("nav.curricula"): cur})
     if data.active_runs:
         nav.append(
-            {"Курсове": [{r.get("title", r["id"]): f"runs/{r['id']}.md"} for r in data.active_runs]}
+            {T("nav.runs"): [{r.get("title", r["id"]): f"runs/{r['id']}.md"} for r in data.active_runs]}
         )
     mats = []
     for tname, t in data.types.items():
@@ -99,14 +111,14 @@ def on_config(config, **kwargs):
             if u.get("type") == tname and src and uid in published:
                 items.append({u["title"]: src})
         mats.append({t.get("title", tname): items})
-    nav.append({"Материали": mats})
-    nav.append({"Етикети": "tags.md"})
+    nav.append({T("nav.materials"): mats})
+    nav.append({T("nav.tags"): "tags.md"})
     docs = Path(config.docs_dir)
     if (docs / "about.md").is_file():
-        nav.append({"За автора": "about.md"})
-    instr = [{t: f} for t, f in INSTRUCTOR_PAGES if (docs / f).is_file()]
+        nav.append({T("nav.about"): "about.md"})
+    instr = [{T(k): f} for k, f in INSTRUCTOR_PAGES if (docs / f).is_file()]
     if instr:
-        nav.append({"За преподаватели": instr})
+        nav.append({T("nav.instructors"): instr})
     config.nav = nav
     return config
 
@@ -141,7 +153,7 @@ def on_files(files: Files, config, **kwargs):
         gen(f"runs/{r['id']}.md", _page_run(data, r))
     for tname, t in data.types.items():
         gen(_type_index(t), _page_type(tname, t))
-    gen("tags.md", "# Етикети\n\n<!-- tags-index -->\n")
+    gen("tags.md", f"# {T('page.tags')}\n\n<!-- tags-index -->\n")
     for uid in STATE["published"]:
         u = data.units[uid]
         src = page_src(data, u)
@@ -188,10 +200,8 @@ def _notebook_slides(path: Path) -> Optional[str]:
 def _page_map(data: CourseData) -> str:
     return "\n".join([
         "---", "hide: [toc]", "---", "",
-        "# Карта на учебните програми", "",
-        "Всички методически единици са в едно общо пространство. Всяка учебна "
-        "програма е път с различен цвят. Кликнете програма в легендата, за да я "
-        "откроите; светещите единици са следващите стъпки според отбелязаното като „Готово ✓“.",
+        f"# {T('page.map.title')}", "",
+        T("page.map.text"),
         "", "<!-- map -->", "",
     ])
 
@@ -208,7 +218,7 @@ def _page_curriculum(data: CourseData, p: dict) -> str:
         f"<!-- map path={pid} -->", "",
         "## Стъпки", "",
         f"<!-- path-list path={pid} -->", "",
-    ])
+    ]).replace("## Стъпки", "## " + T("page.steps"))
 
 
 def _page_run(data: CourseData, r: dict) -> str:
@@ -216,12 +226,11 @@ def _page_run(data: CourseData, r: dict) -> str:
     return "\n".join([
         "---", "hide: [toc]", "---", "",
         f"# {r.get('title', r['id'])}", "",
-        f"Учебна програма: **{p.get('title', r['path'])}**. "
-        "Новите материали се отключват постепенно по време на курса.", "",
+        f"{T('page.run.curriculum')}: **{p.get('title', r['path'])}**. " + T("page.run.text"), "",
         f"<!-- map run={r['id']} -->", "",
         "## Стъпки", "",
         f"<!-- path-list run={r['id']} -->", "",
-    ])
+    ]).replace("## Стъпки", "## " + T("page.steps"))
 
 
 def _page_preview(u: dict) -> str:
@@ -235,14 +244,13 @@ def _gen_slides(config, files, gen, data: CourseData, u: dict, src: str):
     (Run scripts/pptx_to_md.py once to get an editable .md page instead.)"""
     if not u["file"].lower().endswith(".pptx"):
         log.warning("%s: поддържа се само .pptx — запишете презентацията като .pptx", u["file"])
-        gen(src, f"# {u['title']}\n\n*Запишете презентацията като .pptx.*\n")
+        gen(src, f"# {u['title']}\n\n*{T('pptx.only')}*\n")
         return
     folder = src.rsplit("/", 1)[0]
     title, body, images = pptx2md.convert(str(Path(config.docs_dir) / u["file"]), u["id"])
     for name, blob in images.items():
         files.append(File.generated(config, f"{folder}/{u['id']}/{name}", content=blob))
-    log.info("%s е показан временно; за редактируема страница изпълнете: "
-             "python scripts/pptx_to_md.py docs/%s", u["file"], u["file"])
+    log.info(T("log.pptx_tmp"), u["file"], u["file"])
     gen(src, f"# {u['title']}\n\n{body}")
 
 
@@ -300,20 +308,20 @@ def on_page_markdown(markdown: str, page, config, files, **kwargs):
             if kind == "pdf-embed":
                 return _render_pdf(page, STATE["data"].units[args["id"]])
         except KeyError as e:
-            raise PluginError(f"{page.file.src_uri}: непознат идентификатор {e} в <!-- {kind} -->")
+            raise PluginError(f"{page.file.src_uri}: " + T("err.unknown_id", e=e, kind=kind))
         return m.group(0)
 
     def vrepl(m):
         emb = video_embed(m.group(1))
         if not emb:
-            raise PluginError(f"{page.file.src_uri}: не разпознавам видео адреса {m.group(1)} (YouTube/Vimeo)")
+            raise PluginError(f"{page.file.src_uri}: " + T("err.video", u=m.group(1)))
         return _video_html(emb, m.group(2) or "")
 
     def frepl(m):
         rel = m.group(1)
         target = os.path.normpath(os.path.join(os.path.dirname(page.file.src_uri), rel)).replace(os.sep, "/")
         if not (Path(config.docs_dir) / target).is_file():
-            raise PluginError(f"{page.file.src_uri}: Flash файлът {rel} не съществува")
+            raise PluginError(f"{page.file.src_uri}: " + T("err.flash", f=rel))
         fake = {"file": target, "width": int(m.group(2) or 800), "height": int(m.group(3) or 600)}
         return _render_swf(page, config, fake)
 
@@ -356,7 +364,7 @@ def _type_chip(data: CourseData, u: dict) -> str:
 def _unit_link(page, u: dict, locked: bool) -> str:
     title = html.escape(u.get("title", u["id"]))
     if locked:
-        return f'<span class="unit-locked" title="Скоро">🔒 {title}</span>'
+        return f'<span class="unit-locked" title="{T("locked")}">🔒 {title}</span>'
     href = _unit_href(page, u)
     if not href:
         return title
@@ -397,6 +405,8 @@ def _render_map(page, args) -> str:
                          positions=load_map(data.root)["positions"], run_title=run_title)
     for pth in model["paths"]:
         pth["href"] = _page_href(page, f"curricula/{pth['id']}.md")
+    model["types"] = [{"name": k, "shape": v.get("shape", "ellipse"), "icon": v.get("icon", "")}
+                      for k, v in data.types.items()]
     payload = json.dumps(model, ensure_ascii=False).replace("</", "<\\/")
     return (
         f'<div class="cmap" data-focus="{focus or ""}"></div>\n'
@@ -423,14 +433,14 @@ def _render_path_list(page, args) -> str:
         for st in [s for s in steps if s["module"] == mi]:
             n += 1
             if st["choice"]:
-                inner = " <em>или</em> ".join(_step_unit(page, data, uid, unlocked) for uid in st["units"])
-                out.append(f'<li class="path-step path-step--choice" value="{n}"><span class="choice-label">По избор:</span> {inner}</li>')
+                inner = f" <em>{T('list.or')}</em> ".join(_step_unit(page, data, uid, unlocked) for uid in st["units"])
+                out.append(f'<li class="path-step path-step--choice" value="{n}"><span class="choice-label">{T("list.choice")}</span> {inner}</li>')
             else:
                 out.append(f'<li class="path-step" value="{n}">{_step_unit(page, data, st["units"][0], unlocked)}</li>')
         opt = m.get("optional") or []
         if opt:
             inner = ", ".join(_step_unit(page, data, uid, unlocked) for uid in opt)
-            out.append(f'<li class="path-step path-step--optional"><span class="choice-label">Допълнително:</span> {inner}</li>')
+            out.append(f'<li class="path-step path-step--optional"><span class="choice-label">{T("list.optional")}</span> {inner}</li>')
         out.append("</ol></li>")
     out.append("</ol>")
     return "\n".join(out) + "\n"
@@ -459,7 +469,7 @@ def _render_catalog(page, args) -> str:
         and ("topic" not in args or args["topic"] in (u.get("topics") or []))
     ]
     if not rows:
-        return "*Все още няма публикувани материали в този раздел.*\n"
+        return f"*{T('page.empty')}*\n"
     out = ['<div class="unit-cards">']
     for u in rows:
         links = "".join(
@@ -492,7 +502,7 @@ def _render_curricula_cards(page) -> str:
         out.append(
             f'<a class="curr-card" href="{href}">'
             f'<div class="curr-card__title">{html.escape(p.get("title", pid))}</div>'
-            f'<div class="curr-card__meta">{badge} <span>{len(p.get("modules") or [])} модула · {steps} стъпки</span></div>'
+            f'<div class="curr-card__meta">{badge} <span>{T("card.modules", m=len(p.get("modules") or []), s=steps)}</span></div>'
             f'<div class="curr-card__desc">{html.escape((p.get("description") or "").strip())}</div>'
             "</a>"
         )
@@ -509,7 +519,7 @@ def _render_runs_cards(page) -> str:
     data: CourseData = STATE["data"]
     if not data.active_runs:
         return ""
-    out = ["## Текущи курсове", "", '<div class="curr-cards">']
+    out = ["## " + T("page.runs.current"), "", '<div class="curr-cards">']
     for r in data.active_runs:
         p = data.paths.get(r["path"], {})
         total = len(CourseData.steps(p))
@@ -518,7 +528,7 @@ def _render_runs_cards(page) -> str:
             f'<a class="curr-card curr-card--run" href="{href}">'
             f'<div class="curr-card__title">{html.escape(r.get("title", r["id"]))}</div>'
             f'<div class="curr-card__meta"><span>{html.escape(p.get("title", ""))}</span></div>'
-            f'<div class="curr-card__desc">Отключени стъпки: {min(int(r.get("unlocked", 0)), total)} от {total}</div>'
+            f'<div class="curr-card__desc">{T("card.unlocked", n=min(int(r.get("unlocked", 0)), total), t=total)}</div>'
             "</a>"
         )
     out.append("</div>")
@@ -542,10 +552,10 @@ def _render_tags(page) -> str:
                 out.append(f"- {_unit_link(page, u, False)} {_lvl_badge(data, u)}")
             out.append("")
 
-    section("По ниво", [(lv.get("label", k), [u for u in units if u.get("level") == k]) for k, lv in data.levels.items()])
-    section("По вид", [(t.get("title", k), [u for u in units if u.get("type") == k]) for k, t in data.types.items()])
+    section(T("tags.level"), [(lv.get("label", k), [u for u in units if u.get("level") == k]) for k, lv in data.levels.items()])
+    section(T("tags.type"), [(t.get("title", k), [u for u in units if u.get("type") == k]) for k, t in data.types.items()])
     topics = sorted({t for u in units for t in (u.get("topics") or [])}, key=str.lower)
-    section("По тема", [(t, [u for u in units if t in (u.get("topics") or [])]) for t in topics])
+    section(T("tags.topic"), [(t, [u for u in units if t in (u.get("topics") or [])]) for t in topics])
     return "\n".join(out) + "\n"
 
 
@@ -566,14 +576,14 @@ def _render_citation(config) -> str:
         parts.append(", ".join(ids) + ".")
     if config.site_url:
         parts.append(f"<{config.site_url}>")
-    return '!!! quote "Как да цитирате"\n    ' + " ".join(parts) + "\n"
+    return f'!!! quote "{T("cite.title")}"\n    ' + " ".join(parts) + "\n"
 
 
 def _video_html(embed: str, caption: str = "") -> str:
     cap = f'<figcaption>{html.escape(caption)}</figcaption>' if caption else ""
     return (
         f'<figure class="video-embed"><div class="video-embed__frame">'
-        f'<iframe src="{html.escape(embed)}" title="{html.escape(caption or "Видео")}" loading="lazy" '
+        f'<iframe src="{html.escape(embed)}" title="{html.escape(caption or T("video"))}" loading="lazy" '
         'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
         'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
         f"{cap}</figure>\n"
@@ -590,9 +600,8 @@ def _render_swf(page, config, u: dict) -> str:
     return (
         f'<div class="swf-player" data-src="{html.escape(src)}" data-ruffle="{html.escape(ruffle)}" '
         f'style="aspect-ratio:{int(w)}/{int(h)}">'
-        '<div class="swf-player__placeholder">▶ Зареждане на Flash анимацията (Ruffle)…</div></div>\n'
-        '<p class="pdf-note">Flash анимацията се възпроизвежда с <a href="https://ruffle.rs" target="_blank" '
-        'rel="noopener">Ruffle</a> — емулатор на Flash, написан на Rust.</p>\n'
+        '<div class="swf-player__placeholder">' + T("flash.loading") + '</div></div>\n'
+        '<p class="pdf-note">' + T("flash.note") + '</p>\n'
     )
 
 
@@ -600,11 +609,11 @@ def _render_external(page, u: dict) -> str:
     url = html.escape(u["url"])
     out = []
     out.append(f'<p><a class="md-button md-button--primary ext-open" href="{url}" target="_blank" '
-               f'rel="noopener">Отвори ↗</a></p>')
+               f'rel="noopener">{T("ext.open")}</a></p>')
     if u.get("embed"):
         out.append(f'<iframe class="lesson-frame" src="{url}" title="{html.escape(u["title"])}" loading="lazy"></iframe>')
     else:
-        out.append('<p class="pdf-note">Материалът се отваря в нов раздел на браузъра.</p>')
+        out.append(f'<p class="pdf-note">{T("ext.note")}</p>')
     return "\n".join(out) + "\n"
 
 
@@ -620,8 +629,7 @@ def _render_pdf(page, u: dict) -> str:
     return (
         f'<iframe class="pdf-frame" src="{html.escape(src)}" title="{html.escape(u["title"])}" '
         'loading="lazy" allow="autoplay"></iframe>\n\n'
-        '<p class="pdf-note">Ако прегледът не се зарежда (напр. на телефон), '
-        'използвайте бутона за отваряне по-горе.</p>\n'
+        '<p class="pdf-note">' + T("pdf.note") + '</p>\n'
     )
 
 
@@ -666,33 +674,33 @@ def on_page_context(context, page, config, nav, **kwargs):
     if src.endswith(".ipynb"):
         if repo:
             box["buttons"].append({
-                "title": "Отвори в Colab", "icon": "colab",
+                "title": T("btn.colab"), "icon": "colab",
                 "url": f"https://colab.research.google.com/github/{repo}/blob/main/docs/{src}",
             })
-        box["buttons"].append({"title": "Изтегли тетрадката", "icon": "download",
+        box["buttons"].append({"title": T("btn.nb"), "icon": "download",
                                "url": os.path.basename(src), "download": True})
         if unit["id"] in STATE.get("slides", {}):
-            box["buttons"].append({"title": "Презентация (слайдове)", "icon": "slides",
+            box["buttons"].append({"title": T("btn.slides"), "icon": "slides",
                                    "url": _page_rel_static(page, STATE["slides"][unit["id"]])})
     kind = media_kind(unit)
     box["videos"] = [e for e in (video_embed(v) for v in (unit.get("videos") or [])) if e]
     pv = preview_embed(unit)
     if unit.get("source"):
-        box["buttons"].append({"title": "Изтегли оригинала", "icon": "download",
+        box["buttons"].append({"title": T("btn.original"), "icon": "download",
                                "url": _page_rel_static(page, unit["source"]), "download": True})
     if kind in ("swf", "slides"):
-        box["buttons"].append({"title": "Изтегли оригинала", "icon": "download",
+        box["buttons"].append({"title": T("btn.original"), "icon": "download",
                                "url": _page_rel_static(page, unit["file"]), "download": True})
     elif kind == "video":
-        box["buttons"].append({"title": "Отвори в нов прозорец", "icon": "open", "url": unit["url"]})
+        box["buttons"].append({"title": T("btn.newwin"), "icon": "open", "url": unit["url"]})
     if pv and pv[0] == "local":
         rel = _page_rel_static(page, pv[1])
-        box["buttons"].append({"title": "Изтегли", "icon": "download", "url": rel, "download": True})
+        box["buttons"].append({"title": T("btn.download"), "icon": "download", "url": rel, "download": True})
     elif pv and unit.get("url"):
-        box["buttons"].append({"title": "Отвори в нов прозорец", "icon": "open", "url": unit["url"]})
+        box["buttons"].append({"title": T("btn.newwin"), "icon": "open", "url": unit["url"]})
     for a in unit.get("assets") or []:
         if a.endswith(".html"):
-            box["buttons"].append({"title": "Отвори на цял екран", "icon": "fullscreen",
+            box["buttons"].append({"title": T("btn.fullscreen"), "icon": "fullscreen",
                                    "url": _page_rel_static(page, a)})
     box["related"] = []
     for rid in data.related(unit["id"]):

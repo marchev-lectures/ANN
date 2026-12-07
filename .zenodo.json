@@ -1,0 +1,18 @@
+{
+  "title": "Изкуствени невронни мрежи — учебни материали (Artificial Neural Networks — learning materials)",
+  "upload_type": "lesson",
+  "description": "Learning materials for a course on artificial neural networks: lessons, exercises, case studies, team projects and demos arranged into curricula by concept, with a shared visual curriculum map. Website: https://marchev-lectures.github.io/ANN/",
+  "creators": [
+    {
+      "name": "Marchev, Angel, Jr.",
+      "affiliation": "University of National and World Economy, Department of Management",
+      "orcid": "0000-0002-5090-3123"
+    }
+  ],
+  "keywords": ["artificial neural networks", "deep learning", "machine learning", "education", "open educational resources"],
+  "language": "bul",
+  "license": "MIT",
+  "related_identifiers": [
+    {"identifier": "https://marchev-lectures.github.io/ANN/", "relation": "isDocumentedBy", "resource_type": "publication-other"}
+  ]
+}

@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import main as ann
+from i18n import JS as JS_STRINGS, TOOL_EN, lang_of, tr
 
 ROOT = ann.ROOT
 HTML = Path(__file__).resolve().parent / "dashboard" / "index.html"
@@ -73,9 +74,17 @@ def site_info() -> dict:
             "preview": f"http://127.0.0.1:8000{path or '/'}"}
 
 
+def _translated_last(lang):
+    res = [dict(r, step=tr(lang, r["step"]), lines=[tr(lang, ln) for ln in r["lines"]]) for r in LAST["results"]]
+    return {"results": res, "time": LAST["time"]}
+
+
 def status() -> dict:
     st = ann.git_state()
+    lang = lang_of(ROOT)
     return {
+        "lang": lang,
+        "tool_en": TOOL_EN if lang != "bg" else {},
         "site": site_info(),
         "brand": ann.brand_state(),
         "git": st,
@@ -85,7 +94,7 @@ def status() -> dict:
         "large": [{"file": f, "mb": round(mb, 1)} for f, mb in ann.large_files()],
         "preview": _alive("preview"),
         "editor": _alive("editor"),
-        "last": LAST,
+        "last": _translated_last(lang),
     }
 
 
@@ -168,13 +177,13 @@ def serve(port: int = 8790, open_browser: bool = True):
         print("Няма свободен порт за контролния панел.", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{port}/"
-    print(f"\n  Контролен панел:  {url}\n  (Ctrl+C за изход — спира и прегледа, и редактора)\n", flush=True)
+    print(tr(lang_of(ROOT), f"\n  Контролен панел:  {url}\n  (Ctrl+C за изход — спира и прегледа, и редактора)\n"), flush=True)
     if open_browser and not os.environ.get("ANN_NO_BROWSER"):
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\nДовиждане!")
+        print(tr(lang_of(ROOT), "\nДовиждане!"))
     finally:
         for name in list(PROCS):
             stop_proc(name)

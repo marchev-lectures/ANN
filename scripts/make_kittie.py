@@ -38,7 +38,7 @@ def copy(src: Path, dst: Path):
         shutil.copy2(src, dst)
 
 
-def main():
+def main(out_folder: str = ""):
     version = (ROOT / "VERSION").read_text().strip()
     out_dir = ROOT / "dist"
     out_dir.mkdir(exist_ok=True)
@@ -47,32 +47,48 @@ def main():
         kit = Path(tmp) / "kittie"
         for rel in FRAMEWORK:
             copy(ROOT / rel, kit / rel)
-        copy(ROOT / "kittie" / "starter", kit)
-        copy(ROOT / "kittie" / "KITTIE.md", kit / "KITTIE.md")
         (kit / "scripts" / "make_kittie.py").unlink(missing_ok=True)
+        # starters: bg (with the Bulgarian guides of the engine) and en
+        starters = kit / ".kittie" / "starters"
+        copy(ROOT / "kittie" / "starters" / "bg", starters / "bg")
+        copy(ROOT / "docs" / "instructors", starters / "bg" / "docs" / "instructors")
+        copy(ROOT / "kittie" / "starters" / "en", starters / "en")
+        copy(starters / "bg", kit)                      # default content: bg (builds as-is)
+        for name in ("README.md", "README.bg.md"):      # Kittie product READMEs
+            copy(ROOT / "kittie" / name, kit / name)
         for d in ("exercises", "case-studies", "projects", "demos", "resources", "publications"):
             (kit / "docs" / d).mkdir(parents=True, exist_ok=True)
             (kit / "docs" / d / ".gitkeep").touch()
         mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
         for k, v in GENERIC.items():
             mk = re.sub(rf"^{k}:.*$", f"{k}: {v}", mk, count=1, flags=re.M)
+        mk = mk.replace("{{TITLE}}", "Kittie").replace("{{DESCRIPTION}}", "Kittie course").replace("{{AUTHOR}}", "Kittie")
         (kit / "mkdocs.yml").write_text(mk, encoding="utf-8")
-        # fill starter tokens with neutral defaults so the kit builds as-is
-        for f in (kit / "mkdocs.yml",):
-            t = f.read_text(encoding="utf-8")
-            t = t.replace("{{TITLE}}", "Моят курс").replace("{{DESCRIPTION}}", "Учебни материали").replace("{{AUTHOR}}", "Преподавател")
-            f.write_text(t, encoding="utf-8")
+        for f in (kit / "docs" / "index.md", kit / "docs" / "about.md"):
+            if f.exists():
+                f.write_text(f.read_text(encoding="utf-8").replace("{{TITLE}}", "Kittie")
+                             .replace("{{DESCRIPTION}}", "Учебни материали").replace("{{AUTHOR}}", "Преподавател"),
+                             encoding="utf-8")
+        if out_folder:  # also export as a plain folder (e.g. to push to the Kittie repository)
+            dest = Path(out_folder)
+            if dest.exists():
+                for child in dest.iterdir():
+                    if child.name != ".git":
+                        shutil.rmtree(child) if child.is_dir() else child.unlink()
+            shutil.copytree(kit, dest, dirs_exist_ok=True)
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             for p in sorted(kit.rglob("*")):
                 if p.is_file():
                     info = zipfile.ZipInfo.from_file(p, p.relative_to(kit.parent).as_posix())
-                    if p.suffix == ".sh" or p.parent.name == "scripts" and p.suffix == ".py":
+                    if p.suffix == ".sh" or (p.parent.name == "scripts" and p.suffix == ".py"):
                         info.external_attr = 0o100755 << 16
                     with open(p, "rb") as fh:
                         z.writestr(info, fh.read(), zipfile.ZIP_DEFLATED)
     print(f"✓ {zpath.relative_to(ROOT)} ({zpath.stat().st_size / 1e6:.1f} MB)")
+    if out_folder:
+        print(f"✓ папка: {out_folder}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ""))

@@ -1,0 +1,17 @@
+# ============================================================================
+#  COURSE RUNS AND GRADUAL UNLOCKING
+#  Guide: docs/instructors/running-a-course.md
+# ============================================================================
+
+# gated: false -> everything in the catalog is published (open library)
+# gated: true  -> units of curricula are published only once an active
+#                 course run unlocks them
+gated: false
+
+runs:
+  - id: example-run
+    title: Example course run
+    path: example
+    unlocked: 1
+    extra: []
+    active: false

@@ -18,6 +18,8 @@ from typing import Dict, List, Optional, Set, Tuple
 
 import yaml
 
+from i18n import lang_of, t as _t
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -27,7 +29,7 @@ class CourseDataError(Exception):
     def __init__(self, errors: List[str]):
         self.errors = errors
         super().__init__(
-            "Грешки в учебните данни:\n  - " + "\n  - ".join(errors)
+            "Errors / Грешки:\n  - " + "\n  - ".join(errors)
         )
 
 
@@ -63,6 +65,7 @@ class CourseData:
         self.gated: bool = bool(courses.get("gated", False))
         self.runs: List[dict] = courses.get("runs") or []
         self.errors: List[str] = []
+        self.lang = lang_of(self.root)
         self._index_units()
         self.auto_units: List[str] = []
         self._discover_publications()
@@ -74,15 +77,16 @@ class CourseData:
         for u in self.units_list:
             uid = u.get("id")
             if not uid:
-                self.errors.append(f"единица без id: {u.get('title', u)}")
+                self.errors.append(self.t("v.no_id", t=u.get("title", u)))
                 continue
             if uid in self.units:
-                self.errors.append(f"повторен id в catalog.yml: '{uid}'")
+                self.errors.append(self.t("v.dup_id", id=uid))
             self.units[uid] = u
 
     def _discover_publications(self):
         """PDFs dropped into docs/publications/ without a catalog entry."""
-        folder = next((t.get("folder") for k, t in self.types.items() if k == "публикация"), None)
+        pub_type = self.publication_type()
+        folder = self.types.get(pub_type, {}).get("folder") if pub_type else None
         if not folder:
             return
         known = {u.get("file") for u in self.units.values()}
@@ -94,8 +98,8 @@ class CourseData:
             if uid in self.units:
                 continue
             title = re.sub(r"[_-]+", " ", pdf.stem).strip()
-            u = {"id": uid, "title": title, "type": "публикация", "level": next(iter(self.levels), ""),
-                 "file": rel, "auto": True, "topics": ["публикация"]}
+            u = {"id": uid, "title": title, "type": pub_type, "level": next(iter(self.levels), ""),
+                 "file": rel, "auto": True, "topics": []}
             self.units[uid] = u
             self.units_list.append(u)
             self.auto_units.append(uid)
@@ -132,6 +136,20 @@ class CourseData:
         for r in self.runs:
             r["extra"] = [x for x in (r.get("extra") or []) if x not in hidden]
 
+    def t(self, key: str, **kw) -> str:
+        return _t(self.lang, key, **kw)
+
+    def publication_type(self) -> Optional[str]:
+        """Type used for the author's publications: `role: publications` in
+        catalog.yml types (or a type named публикация / publication)."""
+        for k, v in self.types.items():
+            if (v or {}).get("role") == "publications":
+                return k
+        for k in ("публикация", "publication"):
+            if k in self.types:
+                return k
+        return None
+
     def related(self, uid: str) -> List[str]:
         """Related unit ids in both directions, catalog order."""
         u = self.units.get(uid, {})
@@ -150,73 +168,73 @@ class CourseData:
     def validate(self) -> List[str]:
         errs = list(self.errors)
         for uid, u in self.units.items():
-            where = f"catalog.yml '{uid}'"
+            where = self.t("w.catalog", id=uid)
             for key in ("title", "type", "level"):
                 if not u.get(key):
-                    errs.append(f"{where}: липсва поле '{key}'")
+                    errs.append(self.t("v.missing", w=where, k=key))
             if u.get("type") and u["type"] not in self.types:
                 errs.append(
-                    f"{where}: непознат вид '{u['type']}' (позволени: {', '.join(self.types)})"
+                    self.t("v.type", w=where, v=u["type"], a=", ".join(self.types))
                 )
             if u.get("level") and u["level"] not in self.levels:
                 errs.append(
-                    f"{where}: непознато ниво '{u['level']}' (позволени: {', '.join(self.levels)})"
+                    self.t("v.level", w=where, v=u["level"], a=", ".join(self.levels))
                 )
             if not u.get("file") and not u.get("url"):
-                errs.append(f"{where}: нужно е 'file' или 'url'")
+                errs.append(self.t("v.file_or_url", w=where))
             if u.get("file") and u.get("url"):
-                errs.append(f"{where}: посочете само едно от 'file' и 'url'")
+                errs.append(self.t("v.only_one", w=where))
             for r in u.get("related") or []:
                 if r not in self.units:
-                    errs.append(f"{where}: непозната единица в related: '{r}'")
+                    errs.append(self.t("v.related", w=where, r=r))
             for f in [u.get("file"), u.get("source")] + list(u.get("assets") or []):
                 if f and not (self.docs_dir / f).is_file():
-                    errs.append(f"{where}: файлът docs/{f} не съществува")
+                    errs.append(self.t("v.nofile", w=where, f=f))
         for pid, p in self.paths.items():
             errs.extend(self._validate_path(pid, p))
         seen_runs = set()
         for r in self.runs:
             rid = r.get("id")
-            where = f"courses.yml курс '{rid}'"
+            where = self.t("w.run", id=rid)
             if not rid:
-                errs.append("courses.yml: курс без id")
+                errs.append(self.t("v.run_noid"))
                 continue
             if rid in seen_runs:
-                errs.append(f"{where}: повторен id")
+                errs.append(self.t("v.run_dup", w=where))
             seen_runs.add(rid)
             if r.get("path") not in self.paths:
-                errs.append(f"{where}: непозната учебна програма '{r.get('path')}'")
+                errs.append(self.t("v.run_path", w=where, p=r.get("path")))
             if not isinstance(r.get("unlocked", 0), int):
-                errs.append(f"{where}: 'unlocked' трябва да е цяло число")
+                errs.append(self.t("v.run_int", w=where))
             for x in r.get("extra") or []:
                 if x not in self.units:
-                    errs.append(f"{where}: непозната единица в extra: '{x}'")
+                    errs.append(self.t("v.run_extra", w=where, x=x))
         return errs
 
     def _validate_path(self, pid: str, p: dict) -> List[str]:
         errs = []
         where = f"paths/{self.path_files[pid].name}"
         if p.get("color") and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(p["color"])):
-            errs.append(f"{where}: color трябва да е във вида \"#1e88e5\"")
+            errs.append(self.t("v.color", w=where))
         placed: Dict[str, int] = {}
         for uid in self.path_units(p):
             placed[uid] = placed.get(uid, 0) + 1
         for uid, n in placed.items():
             if uid not in self.units:
-                errs.append(f"{where}: непозната единица '{uid}'")
+                errs.append(self.t("v.p_unknown", w=where, u=uid))
             if n > 1:
-                errs.append(f"{where}: единицата '{uid}' е поставена {n} пъти")
+                errs.append(self.t("v.p_twice", w=where, u=uid, n=n))
         for e in (p.get("edges") or []) + (p.get("hide_edges") or []):
             if not (isinstance(e, (list, tuple)) and len(e) == 2):
-                errs.append(f"{where}: стрелката {e} трябва да е [от, към]")
+                errs.append(self.t("v.edge", w=where, e=e))
                 continue
             for x in e:
                 if x not in placed:
-                    errs.append(f"{where}: стрелката {e} сочи към единица извън програмата")
+                    errs.append(self.t("v.edge_out", w=where, e=e))
         if not errs:
             cyc = find_cycle(graph_edges(p))
             if cyc:
-                errs.append(f"{where}: цикъл в стрелките: {' → '.join(cyc)}")
+                errs.append(self.t("v.cycle", w=where, c=" → ".join(cyc)))
         return errs
 
     def check(self):
@@ -494,7 +512,8 @@ def load_map(root: Path) -> dict:
     return {"positions": pos}
 
 
-GENERIC_TOPICS = {"статия", "книга", "публикация", "видео", "курс", "код"}
+GENERIC_TOPICS = {"статия", "книга", "публикация", "видео", "курс", "код",
+                  "article", "paper", "book", "publication", "video", "course", "code"}
 
 
 def similarity(data: "CourseData", a: str, b: str, linked: Set[Tuple[str, str]]) -> float:

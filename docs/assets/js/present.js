@@ -10,6 +10,8 @@
  */
 (function () {
   "use strict";
+  const kt = (k, kw) => (window.kt ? window.kt(k, kw) : k);
+
 
   let active = false, slides = [], idx = 0, counter = null;
 
@@ -61,7 +63,7 @@
     document.body.classList.add("presenting");
     counter = document.createElement("div");
     counter.className = "pres-counter";
-    counter.title = "← → смяна на слайда · F цял екран · Esc изход";
+    counter.title = kt("pres.counter");
     document.body.appendChild(counter);
     show(0);
   }
@@ -108,7 +110,7 @@
     const b = document.createElement("button");
     b.type = "button";
     b.className = "md-header__button pres-button";
-    b.title = "Режим презентация (Shift+P или T)";
+    b.title = kt("pres.title");
     b.setAttribute("aria-label", b.title);
     b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M2 3h20v2h-1v11h-6l1.5 4.5-1.9.6L12.9 16h-1.8l-1.7 5.1-1.9-.6L9 16H3V5H2V3m3 2v9h14V5H5Z"/></svg>';
     b.addEventListener("click", toggle);

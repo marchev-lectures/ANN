@@ -29,6 +29,14 @@ except ImportError as _e:  # pragma: no cover
     sys.exit("Липсва python-pptx. Изпълнете: pip install -r requirements.txt")
 sys.path.insert(0, str(ROOT / "hooks"))
 import pptx2md  # noqa: E402
+from i18n import lang_of as _lang_of, tr as _tr  # noqa: E402
+_LANG = _lang_of(ROOT)
+_print = print
+
+
+def print(*args, **kw):  # noqa: A001 — messages follow the course language
+    _print(*[_tr(_LANG, str(a)) for a in args], **kw)
+
 
 DOCS = ROOT / "docs"
 

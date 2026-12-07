@@ -43,6 +43,14 @@ except ImportError as _e:  # pragma: no cover
     sys.exit("Липсват зависимости. Стартирайте ./main.sh (създава .venv автоматично).")
 sys.path.insert(0, str(ROOT / "hooks"))
 from annlib import CourseData  # noqa: E402
+from i18n import lang_of as _lang_of, tr as _tr  # noqa: E402
+_LANG = _lang_of(ROOT)
+_print = print
+
+
+def print(*args, **kw):  # noqa: A001 — messages follow the course language
+    _print(*[_tr(_LANG, str(a)) for a in args], **kw)
+
 
 # ---------------------------------------------------------------------------
 
@@ -73,7 +81,7 @@ def git_state() -> dict:
 def step_git(pull: bool = True) -> dict:
     st = git_state()
     if not st.get("repo"):
-        return result("git", "warn", ["Папката още не е git хранилище — виж KITTIE.md, стъпка 6 (първо публикуване)."])
+        return result("git", "warn", ["Папката още не е git хранилище — виж README.md на Kittie, стъпка 6 (първо публикуване)."])
     lines = [f"клон: {st['branch']}"]
     if pull:
         f = run(["git", "fetch", "--quiet"])
@@ -146,7 +154,7 @@ def unregistered() -> List[dict]:
     out = []
     for tname, t in data.types.items():
         folder = DOCS / t.get("folder", "")
-        if not folder.is_dir() or tname == "публикация":  # publications are auto-discovered
+        if not folder.is_dir() or tname == data.publication_type():  # publications are auto-discovered
             continue
         for p in sorted(folder.rglob("*")):
             rel = p.relative_to(DOCS).as_posix()
@@ -276,18 +284,102 @@ def step_publish(message: str) -> dict:
 
 
 # ----------------------------------------------------------------- init
-def init_course(title: str, author: str, repo: str, description: str = "") -> List[str]:
-    """Set course title / author / GitHub repository in mkdocs.yml and starter pages."""
+STARTER_FILES = ["catalog.yml", "courses.yml", "map.yml", "paths", "docs/index.md", "docs/about.md",
+                 "docs/lessons/example-lesson.md", "docs/instructors", "README.md"]
+
+
+def _only_example_content() -> bool:
+    try:
+        data = CourseData(ROOT, apply_hidden=False)
+    except Exception:
+        return True
+    return all(uid.startswith("example-") for uid in data.units)
+
+
+def apply_starter(lang: str) -> List[str]:
+    """Copy the starter course of a language (.kittie/starters/<lang>) into the course."""
+    import shutil
+    src = ROOT / ".kittie" / "starters" / lang
+    if not src.is_dir():
+        return []
+    if not _only_example_content():
+        return ["съдържанието не е примерно — стартовите файлове не са заменени"]
+    for rel in STARTER_FILES:
+        s, d = src / rel, ROOT / rel
+        if not s.exists():
+            continue
+        if s.is_dir():
+            if d.exists():
+                shutil.rmtree(d)
+            shutil.copytree(s, d)
+        else:
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, d)
+    return [f"примерен курс: {lang}"]
+
+
+def set_language(lang: str):
+    mk = ROOT / "mkdocs.yml"
+    txt = mk.read_text(encoding="utf-8")
+    txt = re.sub(r"^(  language:\s*)[a-z]{2}", rf"\g<1>{lang}", txt, count=1, flags=re.M)
+    search = "[en]" if lang == "en" else "[ru, en]"
+    txt = re.sub(r"^(      lang:\s*)\[[^\]]*\]", rf"\g<1>{search}", txt, count=1, flags=re.M)
+    mk.write_text(txt, encoding="utf-8")
+
+
+def write_citation(title: str, author: str, site_url: str, repo_url: str, orcid: str = ""):
+    """CITATION.cff (GitHub "Cite this repository") and .zenodo.json (Zenodo DOI metadata)."""
+    parts = author.replace(",", " ").split()
+    family = parts[-1] if parts else author
+    given = " ".join(parts[:-1])
+    cff = ["cff-version: 1.2.0", "message: \"If you use these materials, please cite them as below.\"",
+           f"title: {json.dumps(title, ensure_ascii=False)}", "type: dataset", "authors:",
+           f"  - family-names: {json.dumps(family, ensure_ascii=False)}",
+           f"    given-names: {json.dumps(given, ensure_ascii=False)}"]
+    if orcid:
+        cff.append(f"    orcid: \"https://orcid.org/{orcid}\"")
+    cff += [f"url: \"{site_url}\"", f"repository-code: \"{repo_url}\"", "license: MIT"]
+    (ROOT / "CITATION.cff").write_text("\n".join(cff) + "\n", encoding="utf-8")
+    creator = {"name": f"{family}, {given}".strip(", ")}
+    if orcid:
+        creator["orcid"] = orcid
+    zen = {"title": title, "upload_type": "lesson", "creators": [creator], "license": "MIT",
+           "description": f"{title} — {site_url}", "related_identifiers": [
+               {"identifier": site_url, "relation": "isDocumentedBy", "resource_type": "publication-other"}]}
+    (ROOT / ".zenodo.json").write_text(json.dumps(zen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def init_course(title: str, author: str, repo: str, description: str = "", lang: str = "",
+                orcid: str = "") -> List[str]:
+    """Set course title / author / GitHub repository / language in mkdocs.yml and starter pages."""
+    out_pre = []
+    if lang:
+        if lang not in ("bg", "en"):
+            raise ValueError("езикът трябва да е bg или en")
+        # the Kittie product README moves to .kittie/ (for reference); the course gets its own README
+        kd = ROOT / ".kittie"
+        if kd.is_dir():
+            for src_name, dst_name in (("README.md", "README.kittie.md"), ("README.bg.md", "README.kittie.bg.md")):
+                f = ROOT / src_name
+                if f.exists() and "kittie-product-readme" in f.read_text(encoding="utf-8"):
+                    f.replace(kd / dst_name)
+        out_pre += apply_starter(lang)
+        set_language(lang)
+        out_pre.append(f"език: {lang}")
+        global _LANG
+        _LANG = lang
     m = re.fullmatch(r"(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?", repo.strip())
     if not m:
         raise ValueError("хранилището трябва да е във вида акаунт/име (напр. marchev-lectures/risk)")
     owner, name = m.group(1), m.group(2)
     site_url = f"https://{owner.lower()}.github.io/{name}/"
-    desc = description or f"Учебни материали: {title}"
+    lang_now = lang or _LANG
+    desc = description or (f"Learning materials: {title}" if lang_now == "en" else f"Учебни материали: {title}")
     fields = {
         "site_name": title, "site_description": desc, "site_author": author, "site_url": site_url,
         "repo_url": f"https://github.com/{owner}/{name}", "repo_name": f"{owner}/{name}",
-        "copyright": f"Учебни материали на {author} · сайт с Kittie",
+        "copyright": (f"Learning materials by {author} · site made with Kittie" if lang_now == "en"
+                      else f"Учебни материали на {author} · сайт с Kittie"),
     }
     mk = ROOT / "mkdocs.yml"
     txt = mk.read_text(encoding="utf-8")
@@ -310,7 +402,10 @@ def init_course(title: str, author: str, repo: str, description: str = "") -> Li
             if t2 != t:
                 p.write_text(t2, encoding="utf-8")
                 changed.append(f)
-    return [f"сайт: {site_url}", f"хранилище: https://github.com/{owner}/{name}", "обновени: " + ", ".join(changed)]
+    write_citation(title, author, site_url, f"https://github.com/{owner}/{name}", orcid)
+    changed += ["CITATION.cff", ".zenodo.json"]
+    return out_pre + [f"сайт: {site_url}", f"хранилище: https://github.com/{owner}/{name}",
+                      "обновени: " + ", ".join(changed)]
 
 
 # ---------------------------------------------------------------- brand
@@ -410,6 +505,8 @@ def main(argv=None):
     it.add_argument("--author")
     it.add_argument("--repo", help="GitHub хранилище: акаунт/име")
     it.add_argument("--description", default="")
+    it.add_argument("--lang", default="", help="език на сайта: bg | en")
+    it.add_argument("--orcid", default="", help="ORCID на автора (за CITATION.cff и Zenodo), напр. 0000-0002-…")
     a = ap.parse_args(argv)
 
     if a.cmd == "brand":
@@ -424,16 +521,17 @@ def main(argv=None):
         return 0
 
     if a.cmd == "init":
-        title = a.title or input("Заглавие на курса: ").strip()
-        author = a.author or input("Автор (напр. А. Марчев): ").strip()
-        repo = a.repo or input("GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ").strip()
+        lang = a.lang or (input("Language / Език [bg/en] (bg): ").strip().lower() or "bg")
+        title = a.title or input(_tr(lang, "Заглавие на курса: ")).strip()
+        author = a.author or input(_tr(_LANG, "Автор (напр. А. Марчев): ")).strip()
+        repo = a.repo or input(_tr(_LANG, "GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ")).strip()
         try:
-            for ln in init_course(title, author, repo, a.description):
+            for ln in init_course(title, author, repo, a.description, lang, a.orcid):
                 print("✓", ln)
         except ValueError as e:
             print("✗", e)
             return 1
-        print("\nСледващи стъпки: виж KITTIE.md, стъпки 4–7 (външен вид, преглед, публикуване, GitHub Pages).")
+        print("\nСледващи стъпки: виж .kittie/README.kittie.md, стъпки 4–7 (външен вид, преглед, публикуване, GitHub Pages).")
         return 0
 
     if a.cmd in (None, "dashboard"):
@@ -455,11 +553,11 @@ def main(argv=None):
     if len(st["changes"]) > 40:
         print(f"    … и още {len(st['changes']) - 40}")
     if not a.yes:
-        if input("\nПубликуване? [д/Н] ").strip().lower() not in ("д", "да", "y", "yes"):
+        if input(_tr(_LANG, "\nПубликуване? [д/Н] ")).strip().lower() not in ("д", "да", "y", "yes"):
             print("Отказано.")
             return 0
         if not a.message:
-            a.message = input("Кратко описание на промените: ").strip()
+            a.message = input(_tr(_LANG, "Кратко описание на промените: ")).strip()
     r = step_publish(a.message)
     print_results([r])
     return 0 if r["status"] != "error" else 1

@@ -48,6 +48,7 @@ except ImportError as _e:  # pragma: no cover - environment help
     sys.exit(1)
 sys.path.insert(0, str(ROOT / "hooks"))
 from annlib import CourseData, global_model, load_map  # noqa: E402
+from i18n import JS as JS_STRINGS, TOOL_EN, lang_of, tr  # noqa: E402
 
 EDITOR_DIR = ROOT / "scripts" / "map_editor"
 STATIC = {
@@ -223,6 +224,9 @@ class Handler(BaseHTTPRequestHandler):
                              "level": x.get("level", ""), "hidden": bool(x.get("hidden"))}
                             for k, x in data.units.items()],
                 "levels": list(data.levels),
+                "lang": lang_of(ROOT),
+                "js_i18n": JS_STRINGS.get(lang_of(ROOT), JS_STRINGS["bg"]),
+                "tool_en": TOOL_EN if lang_of(ROOT) != "bg" else {},
             })
         for prefix, base in STATIC.items():
             if u.path.startswith(prefix):
@@ -289,7 +293,7 @@ def main(argv=None):
         print(f"Няма свободен порт между {a.port} и {a.port + 19}", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{port}/"
-    print(f"\n  Редакторът работи на:  {url}\n  (отворете адреса в браузъра; Ctrl+C за изход)\n", flush=True)
+    print(tr(lang_of(ROOT), f"\n  Редакторът работи на:  {url}\n  (отворете адреса в браузъра; Ctrl+C за изход)\n"), flush=True)
     if not a.no_browser:
         def _open():
             try:

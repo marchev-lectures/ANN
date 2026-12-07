@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Ако използвате тези материали, моля цитирайте ги така. / If you use these materials, please cite them as below."
+title: "Изкуствени невронни мрежи — учебни материали (Artificial Neural Networks — learning materials)"
+type: dataset
+authors:
+  - family-names: "Marchev"
+    given-names: "Angel"
+    name-suffix: "Jr."
+    affiliation: "University of National and World Economy, Department of Management"
+    orcid: "https://orcid.org/0000-0002-5090-3123"
+abstract: >-
+  Learning materials for a course on artificial neural networks: lessons,
+  exercises, case studies, team projects and demos arranged into curricula by
+  concept, with a shared visual curriculum map. Language: Bulgarian.
+keywords:
+  - artificial neural networks
+  - deep learning
+  - machine learning
+  - education
+  - open educational resources
+url: "https://marchev-lectures.github.io/ANN/"
+repository-code: "https://github.com/marchev-lectures/ANN"
+license: MIT

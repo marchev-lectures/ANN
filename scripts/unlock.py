@@ -32,6 +32,14 @@ except ImportError as _e:  # pragma: no cover - environment help
     sys.exit(f"Липсва Python модул: {_e.name}. Изпълнете: pip install -r requirements.txt")
 sys.path.insert(0, str(ROOT / "hooks"))
 from annlib import CourseData  # noqa: E402
+from i18n import lang_of as _lang_of, tr as _tr  # noqa: E402
+_LANG = _lang_of(ROOT)
+_print = print
+
+
+def print(*args, **kw):  # noqa: A001 — messages follow the course language
+    _print(*[_tr(_LANG, str(a)) for a in args], **kw)
+
 
 
 def main(argv=None) -> int:

@@ -1,11 +1,23 @@
 {% extends "base.html" %}
 
+{% block extrahead %}
+  {{ super() }}
+  <script>
+    window.KITTIE_I18N = {{ config.extra.kittie_i18n | tojson }};
+    window.kt = function (k, kw) {
+      var s = (window.KITTIE_I18N || {})[k] || k;
+      if (kw) for (var a in kw) s = s.split("{" + a + "}").join(kw[a]);
+      return s;
+    };
+  </script>
+{% endblock %}
+
 {% block content %}
   {% if page.meta and page.meta.unit %}
     {% include "partials/unit-box.html" %}
   {% endif %}
   {{ super() }}
   {% if page.meta and page.meta.unit %}
-    <nav class="unit-pathnav" data-unit="{{ page.meta.unit.id }}" aria-label="Учебна програма"></nav>
+    <nav class="unit-pathnav" data-unit="{{ page.meta.unit.id }}" aria-label="{{ config.extra.kittie_ui.curriculum }}"></nav>
   {% endif %}
 {% endblock %}
