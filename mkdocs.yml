@@ -100,7 +100,7 @@ extra:
     year: ""
     isbn: ""
     issn: ""
-    doi: ""
+    doi: "10.5281/zenodo.24943555"
   # Ruffle (Flash емулатор на Rust): зарежда се само на страници с .swf.
   # За самостоятелно хостване сложете ruffle.js + .wasm в docs/assets/vendor/ruffle/
   # и задайте: ruffle_url: assets/vendor/ruffle/ruffle.js
