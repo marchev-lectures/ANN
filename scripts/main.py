@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Главен скрипт: проверява всичко, обработва новите файлове и публикува.
+"""Kittie — главен скрипт: проверява всичко, обработва новите файлове и публикува.
 
     ./main.sh                 # контролен панел в браузъра (по подразбиране)
     ./main.sh check           # всички проверки и преобразувания, без публикуване
     ./main.sh publish         # проверки + commit + push (пита за потвърждение)
     ./main.sh publish -m "Нов урок за CNN" --yes
     ./main.sh init           # настройка на нов курс (заглавие, автор, GitHub хранилище)
+    ./main.sh brand --color "#00695c" --logo лого.png   # цвят на менюто и лого
 
 Стъпки (в този ред):
   1. git      — изтегля промените от GitHub (бутона „Отключи материал“, редакции в сайта)
@@ -72,7 +73,7 @@ def git_state() -> dict:
 def step_git(pull: bool = True) -> dict:
     st = git_state()
     if not st.get("repo"):
-        return result("git", "warn", ["Папката още не е git хранилище — виж KIT.md, стъпка 5 (първо публикуване)."])
+        return result("git", "warn", ["Папката още не е git хранилище — виж KITTIE.md, стъпка 6 (първо публикуване)."])
     lines = [f"клон: {st['branch']}"]
     if pull:
         f = run(["git", "fetch", "--quiet"])
@@ -286,7 +287,7 @@ def init_course(title: str, author: str, repo: str, description: str = "") -> Li
     fields = {
         "site_name": title, "site_description": desc, "site_author": author, "site_url": site_url,
         "repo_url": f"https://github.com/{owner}/{name}", "repo_name": f"{owner}/{name}",
-        "copyright": f"Учебни материали на {author}",
+        "copyright": f"Учебни материали на {author} · сайт с Kittie",
     }
     mk = ROOT / "mkdocs.yml"
     txt = mk.read_text(encoding="utf-8")
@@ -299,7 +300,7 @@ def init_course(title: str, author: str, repo: str, description: str = "") -> Li
     tokens = {"{{TITLE}}": title, "{{AUTHOR}}": author, "{{SITE_URL}}": site_url,
               "{{REPO}}": f"{owner}/{name}", "{{DESCRIPTION}}": desc}
     changed = ["mkdocs.yml"]
-    for f in ("README.md", "docs/index.md"):
+    for f in ("README.md", "docs/index.md", "docs/about.md"):
         p = ROOT / f
         if p.is_file():
             t = p.read_text(encoding="utf-8")
@@ -310,6 +311,69 @@ def init_course(title: str, author: str, repo: str, description: str = "") -> Li
                 p.write_text(t2, encoding="utf-8")
                 changed.append(f)
     return [f"сайт: {site_url}", f"хранилище: https://github.com/{owner}/{name}", "обновени: " + ", ".join(changed)]
+
+
+# ---------------------------------------------------------------- brand
+def _hex(c: str):
+    c = c.strip().lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", c):
+        raise ValueError("цветът трябва да е във вида #00695c")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _mix(rgb, other, t):
+    return "#%02x%02x%02x" % tuple(round(a + (b - a) * t) for a, b in zip(rgb, other))
+
+
+def brand_state() -> dict:
+    css = (DOCS / "assets/css/brand.css").read_text(encoding="utf-8") if (DOCS / "assets/css/brand.css").exists() else ""
+    mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    col = re.search(r"--md-primary-fg-color:\s*(#[0-9a-fA-F]{6})", css)
+    acc = re.search(r"--md-accent-fg-color:\s*(#[0-9a-fA-F]{6})", css)
+    logo = re.search(r"^  logo:\s*(\S+)", mk, re.M)
+    return {"color": col.group(1) if col else "#3f51b5", "accent": acc.group(1) if acc else "#ff6e42",
+            "logo": logo.group(1) if logo else ""}
+
+
+def set_brand(color: str = "", accent: str = "", logo: bytes = b"", logo_ext: str = "") -> List[str]:
+    st = brand_state()
+    color = color or st["color"]
+    accent = accent or st["accent"]
+    c, a = _hex(color), _hex(accent)
+    lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255
+    fg = "#ffffff" if lum < 0.6 else "#000000"
+    fg_light = "rgba(255, 255, 255, 0.7)" if fg == "#ffffff" else "rgba(0, 0, 0, 0.6)"
+    css = f"""/* Цветове на сайта — генерира се от ./main.sh brand --color … --accent …
+   (може и ръчно: сменете стойностите по-долу). */
+:root > * {{
+  --md-primary-fg-color:        {color.lower()};
+  --md-primary-fg-color--light: {_mix(c, (255, 255, 255), 0.2)};
+  --md-primary-fg-color--dark:  {_mix(c, (0, 0, 0), 0.3)};
+  --md-primary-bg-color:        {fg};
+  --md-primary-bg-color--light: {fg_light};
+  --md-accent-fg-color:         {accent.lower()};
+  --md-accent-fg-color--transparent: rgba({a[0]}, {a[1]}, {a[2]}, 0.1);
+}}
+"""
+    (DOCS / "assets/css").mkdir(parents=True, exist_ok=True)
+    (DOCS / "assets/css/brand.css").write_text(css, encoding="utf-8")
+    out = [f"цвят на менюто: {color}, акцент: {accent}"]
+    if logo:
+        ext = (logo_ext or "png").lower().lstrip(".")
+        if ext not in ("png", "svg", "jpg", "jpeg", "webp", "ico"):
+            raise ValueError("логото трябва да е png, svg, jpg, webp или ico")
+        img = DOCS / "assets" / "img"
+        img.mkdir(parents=True, exist_ok=True)
+        for old in img.glob("logo.*"):
+            old.unlink()
+        (img / f"logo.{ext}").write_bytes(logo)
+        mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+        mk = re.sub(r"^  (logo|favicon):.*\n", "", mk, flags=re.M)
+        mk = mk.replace("  custom_dir: overrides\n",
+                        f"  custom_dir: overrides\n  logo: assets/img/logo.{ext}\n  favicon: assets/img/logo.{ext}\n", 1)
+        (ROOT / "mkdocs.yml").write_text(mk, encoding="utf-8")
+        out.append(f"лого: docs/assets/img/logo.{ext} (и икона в браузъра)")
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -337,12 +401,27 @@ def main(argv=None):
     pb = sub.add_parser("publish", help="проверки + commit + push")
     pb.add_argument("-m", "--message", default="", help="описание на промените")
     pb.add_argument("--yes", action="store_true", help="без въпрос за потвърждение")
+    br = sub.add_parser("brand", help="цвят на менюто и лого")
+    br.add_argument("--color", default="", help="основен цвят (менюто), напр. #00695c")
+    br.add_argument("--accent", default="", help="цвят за акценти, напр. #ff6e42")
+    br.add_argument("--logo", default="", help="файл с лого (png, svg, jpg, webp)")
     it = sub.add_parser("init", help="настройка на нов курс")
     it.add_argument("--title")
     it.add_argument("--author")
     it.add_argument("--repo", help="GitHub хранилище: акаунт/име")
     it.add_argument("--description", default="")
     a = ap.parse_args(argv)
+
+    if a.cmd == "brand":
+        try:
+            data = Path(a.logo).read_bytes() if a.logo else b""
+            for ln in set_brand(a.color, a.accent, data, Path(a.logo).suffix if a.logo else ""):
+                print("✓", ln)
+        except (ValueError, OSError) as e:
+            print("✗", e)
+            return 1
+        print("Прегледът се обновява сам; ако не — рестартирайте ./preview.sh.")
+        return 0
 
     if a.cmd == "init":
         title = a.title or input("Заглавие на курса: ").strip()
@@ -354,7 +433,7 @@ def main(argv=None):
         except ValueError as e:
             print("✗", e)
             return 1
-        print("\nСледващи стъпки: виж KIT.md, стъпки 4–6 (преглед, първо публикуване, GitHub Pages).")
+        print("\nСледващи стъпки: виж KITTIE.md, стъпки 4–7 (външен вид, преглед, публикуване, GitHub Pages).")
         return 0
 
     if a.cmd in (None, "dashboard"):

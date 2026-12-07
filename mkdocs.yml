@@ -5,7 +5,7 @@ site_url: https://marchev-lectures.github.io/ANN/
 repo_url: https://github.com/marchev-lectures/ANN
 repo_name: marchev-lectures/ANN
 edit_uri: edit/main/docs/
-copyright: Учебни материали на А. Марчев · MIT License
+copyright: Учебни материали на А. Марчев · MIT License · сайт с Kittie
 
 # Навигацията се генерира автоматично от catalog.yml, paths/ и courses.yml
 # (виж hooks/catalog.py) — не я пишете ръчно тук.
@@ -25,19 +25,20 @@ theme:
   name: material
   custom_dir: overrides
   language: bg
+  # Лого: ./main.sh brand --logo файл.png  (задава logo: и favicon: тук)
   icon:
     logo: material/brain
     repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: deep orange
+      primary: custom     # цветът е в docs/assets/css/brand.css (./main.sh brand --color …)
+      accent: custom
       toggle: {icon: material/weather-night, name: Тъмна тема}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: deep orange
+      primary: custom     # цветът е в docs/assets/css/brand.css (./main.sh brand --color …)
+      accent: custom
       toggle: {icon: material/weather-sunny, name: Светла тема}
   features:
     - navigation.tabs
@@ -90,12 +91,23 @@ markdown_extensions:
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
 extra:
+  generator: false        # скрива „Made with Material for MkDocs“
+  # Данни за издание/цитиране — показват се на страницата „За автора“.
+  # Попълнете при наличие (ISBN/ISSN/DOI); празните полета не се показват.
+  publication:
+    publisher: ""
+    edition: ""
+    year: ""
+    isbn: ""
+    issn: ""
+    doi: ""
   # Ruffle (Flash емулатор на Rust): зарежда се само на страници с .swf.
   # За самостоятелно хостване сложете ruffle.js + .wasm в docs/assets/vendor/ruffle/
   # и задайте: ruffle_url: assets/vendor/ruffle/ruffle.js
   ruffle_url: https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle@0.8.0/ruffle.js
 
 extra_css:
+  - assets/css/brand.css
   - assets/css/site.css
 
 extra_javascript:

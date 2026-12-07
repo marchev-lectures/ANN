@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Сглобява „Course Site Kit“ — zip с инструментариума и примерен курс.
+"""Сглобява дистрибуцията на Kittie — zip с инструментариума и примерен курс.
 
-    python scripts/make_kit.py          # -> dist/course-site-kit-<версия>.zip
+    python scripts/make_kittie.py       # -> dist/kittie-<версия>.zip
 
 Инструментариумът се взима от текущото хранилище (винаги актуален), а
-съдържанието — от kit/starter/ (малък примерен курс). Нищо от материалите на
+съдържанието — от kittie/starter/ (малък примерен курс). Нищо от материалите на
 този курс не влиза в zip-а.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ SKIP = {"__pycache__", ".ipynb_checkpoints"}
 GENERIC = {
     "site_name": '"{{TITLE}}"', "site_description": '"{{DESCRIPTION}}"', "site_author": '"{{AUTHOR}}"',
     "site_url": "https://example.github.io/course/", "repo_url": "https://github.com/example/course",
-    "repo_name": "example/course", "copyright": '"Учебни материали"',
+    "repo_name": "example/course", "copyright": '"Учебни материали · сайт с Kittie"',
 }
 
 
@@ -42,14 +42,14 @@ def main():
     version = (ROOT / "VERSION").read_text().strip()
     out_dir = ROOT / "dist"
     out_dir.mkdir(exist_ok=True)
-    zpath = out_dir / f"course-site-kit-{version}.zip"
+    zpath = out_dir / f"kittie-{version}.zip"
     with tempfile.TemporaryDirectory() as tmp:
-        kit = Path(tmp) / "course-site-kit"
+        kit = Path(tmp) / "kittie"
         for rel in FRAMEWORK:
             copy(ROOT / rel, kit / rel)
-        copy(ROOT / "kit" / "starter", kit)
-        copy(ROOT / "kit" / "KIT.md", kit / "KIT.md")
-        (kit / "scripts" / "make_kit.py").unlink(missing_ok=True)
+        copy(ROOT / "kittie" / "starter", kit)
+        copy(ROOT / "kittie" / "KITTIE.md", kit / "KITTIE.md")
+        (kit / "scripts" / "make_kittie.py").unlink(missing_ok=True)
         for d in ("exercises", "case-studies", "projects", "demos", "resources", "publications"):
             (kit / "docs" / d).mkdir(parents=True, exist_ok=True)
             (kit / "docs" / d / ".gitkeep").touch()

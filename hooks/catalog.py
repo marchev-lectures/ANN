@@ -102,6 +102,8 @@ def on_config(config, **kwargs):
     nav.append({"Материали": mats})
     nav.append({"Етикети": "tags.md"})
     docs = Path(config.docs_dir)
+    if (docs / "about.md").is_file():
+        nav.append({"За автора": "about.md"})
     instr = [{t: f} for t, f in INSTRUCTOR_PAGES if (docs / f).is_file()]
     if instr:
         nav.append({"За преподаватели": instr})
@@ -251,7 +253,7 @@ def _page_type(tname: str, t: dict) -> str:
 # ==========================================================================
 # on_page_markdown: placeholders
 # ==========================================================================
-PH = re.compile(r"<!--\s*(map|path-list|catalog|curricula-cards|curricula-maps|runs-cards|tags-index|pdf-embed|external-unit|video-unit|swf)\b([^>]*)-->")
+PH = re.compile(r"<!--\s*(map|path-list|catalog|curricula-cards|curricula-maps|runs-cards|tags-index|pdf-embed|external-unit|video-unit|swf|citation)\b([^>]*)-->")
 VIDEO_PH = re.compile(r"<!--\s*video\s+(\S+)(?:\s+(.*?))?\s*-->")
 FLASH_PH = re.compile(r"<!--\s*flash\s+(\S+?\.swf)(?:\s+(\d+)x(\d+))?\s*-->")
 
@@ -286,6 +288,8 @@ def on_page_markdown(markdown: str, page, config, files, **kwargs):
                 return _render_runs_cards(page)
             if kind == "tags-index":
                 return _render_tags(page)
+            if kind == "citation":
+                return _render_citation(config)
             if kind == "video-unit":
                 u = STATE["data"].units[args["id"]]
                 return _video_html(video_embed(u["url"]), u["title"])
@@ -543,6 +547,26 @@ def _render_tags(page) -> str:
     topics = sorted({t for u in units for t in (u.get("topics") or [])}, key=str.lower)
     section("По тема", [(t, [u for u in units if t in (u.get("topics") or [])]) for t in topics])
     return "\n".join(out) + "\n"
+
+
+def _render_citation(config) -> str:
+    """'How to cite' box from mkdocs.yml: site_*, extra.publication."""
+    pub = (config.extra or {}).get("publication") or {}
+    author = config.site_author or ""
+    year = str(pub.get("year") or "")
+    parts = [f"{author}{f' ({year})' if year else ''}. *{config.site_name}*."]
+    if pub.get("edition"):
+        parts.append(f"{pub['edition']}.")
+    if pub.get("publisher"):
+        parts.append(f"{pub['publisher']}.")
+    ids = [f"{k.upper()} {pub[k]}" for k in ("isbn", "issn") if pub.get(k)]
+    if pub.get("doi"):
+        ids.append(f"DOI [{pub['doi']}](https://doi.org/{pub['doi']})")
+    if ids:
+        parts.append(", ".join(ids) + ".")
+    if config.site_url:
+        parts.append(f"<{config.site_url}>")
+    return '!!! quote "Как да цитирате"\n    ' + " ".join(parts) + "\n"
 
 
 def _video_html(embed: str, caption: str = "") -> str:

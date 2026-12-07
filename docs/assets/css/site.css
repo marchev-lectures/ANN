@@ -275,3 +275,9 @@ body.presenting .video-embed__frame { max-height: 80vh; }
 body.presenting .md-typeset img { max-height: 70vh; object-fit: contain; }
 body.presenting .slide-cols img { max-height: 36vh; width: auto !important; max-width: 100%; }
 body.presenting .slide-cols > div > p:only-child img { max-height: 72vh; }
+
+/* ===== about page =================================================== */
+.author-card { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; align-items: start; }
+.md-typeset .author-photo { width: 11rem; height: 11rem; object-fit: cover; border-radius: 50%; box-shadow: var(--md-shadow-z2); }
+.author-card h2 { margin-top: 0; }
+@media screen and (max-width: 44em) { .author-card { grid-template-columns: 1fr; } }

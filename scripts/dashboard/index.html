@@ -2,7 +2,7 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8">
-<title>Контролен панел</title>
+<title>Kittie · Контролен панел</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
 </head>
 <body>
 <header>
-  <h1>🧠 Контролен панел — <span id="site-name"></span></h1>
+  <h1>🐱 Kittie · <span id="site-name"></span></h1>
   <span class="spacer"></span>
   <span id="busy">⏳ работи…</span>
 </header>
@@ -62,6 +62,19 @@
     <h2>2. Състояние</h2>
     <div id="git" class="muted">…</div>
     <div id="pending"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Външен вид</h2>
+    <div class="row">
+      <label>Цвят на менюто <input type="color" id="b-color"></label>
+      <label>Акцент <input type="color" id="b-accent"></label>
+      <label>Лого (png, svg, jpg) <input type="file" id="b-logo" accept=".png,.svg,.jpg,.jpeg,.webp,.ico"></label>
+      <button id="b-save">Приложи</button>
+      <span class="muted" id="b-current"></span>
+    </div>
+    <p class="muted">Страницата „За автора“ е във файла <code>docs/about.md</code> (снимка: <code>docs/assets/img/</code>);
+      данни за ISBN/DOI и цитиране — в <code>mkdocs.yml</code> → <code>extra.publication</code>.</p>
   </section>
 
   <section class="card wide">
@@ -113,7 +126,9 @@ function alertBox(t) { $("#results").insertAdjacentHTML("afterbegin", `<div clas
 
 function render(d) {
   state = d;
-  if (d.site) { $("#site-name").textContent = d.site.name; document.title = "Контролен панел — " + d.site.name; $("#pv-link").href = d.site.preview; }
+  if (d.brand && !brandTouched) { $("#b-color").value = d.brand.color; $("#b-accent").value = d.brand.accent;
+    $("#b-current").textContent = d.brand.logo ? "текущо лого: " + d.brand.logo : "без собствено лого"; }
+  if (d.site) { $("#site-name").textContent = d.site.name; document.title = "Kittie · " + d.site.name; $("#pv-link").href = d.site.preview; }
   const g = d.git;
   $("#git").innerHTML = g.repo
     ? `Клон <b>${esc(g.branch)}</b> · ${g.changes.length ? `<b>${g.changes.length}</b> локални промени` : "няма локални промени"}` +
@@ -137,6 +152,18 @@ function render(d) {
   }
 }
 
+let brandTouched = false;
+["#b-color", "#b-accent"].forEach((s) => $(s).addEventListener("input", () => (brandTouched = true)));
+$("#b-save").onclick = async () => {
+  const f = $("#b-logo").files[0];
+  const body = { color: $("#b-color").value, accent: $("#b-accent").value };
+  if (f) {
+    body.ext = f.name.split(".").pop();
+    body.logo = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+  }
+  brandTouched = false;
+  call("/api/brand", body);
+};
 $("#check").onclick = () => call("/api/check", {});
 document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => call("/api/step/" + b.dataset.step, {})));
 document.querySelectorAll("[data-proc]").forEach((b) => (b.onclick = () => {

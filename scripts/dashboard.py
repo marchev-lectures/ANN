@@ -77,6 +77,7 @@ def status() -> dict:
     st = ann.git_state()
     return {
         "site": site_info(),
+        "brand": ann.brand_state(),
         "git": st,
         "unregistered": ann.unregistered(),
         "pptx": [p.relative_to(ROOT).as_posix() for p in ann.DOCS.rglob("*.pptx")
@@ -123,6 +124,15 @@ class Handler(BaseHTTPRequestHandler):
         if parts[:1] == ["api"] and len(parts) == 3 and parts[1] in ("preview", "editor"):
             (start_proc if parts[2] == "start" else stop_proc)(parts[1])
             time.sleep(1.5 if parts[2] == "start" else 0.2)
+            return self._json(status())
+        if u.path == "/api/brand":
+            import base64
+            try:
+                logo = base64.b64decode(body["logo"].split(",", 1)[-1]) if body.get("logo") else b""
+                lines = ann.set_brand(body.get("color", ""), body.get("accent", ""), logo, body.get("ext", ""))
+                LAST.update(results=[ann.result("външен вид", "ok", lines)], time=time.strftime("%H:%M:%S"))
+            except ValueError as e:
+                LAST.update(results=[ann.result("външен вид", "error", [str(e)])], time=time.strftime("%H:%M:%S"))
             return self._json(status())
         if not LOCK.acquire(blocking=False):
             return self._json({"error": "Друга операция още работи — изчакайте."}, 409)
