@@ -1,0 +1,13 @@
+{#- Footer: copyright + publication details (publisher, place, year, ISSN, DOI) -#}
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">{{ config.copyright }}</div>
+  {% endif %}
+  {% set kp = config.extra.kittie_pub %}
+  {% if kp and (kp.line or kp.doi) %}
+    <div class="kittie-pub">
+      {% if kp.line %}{{ kp.label }}: {{ kp.line }}{% endif %}
+      {% if kp.doi %}{% if kp.line %} · {% endif %}DOI <a href="https://doi.org/{{ kp.doi }}">{{ kp.doi }}</a>{% endif %}
+    </div>
+  {% endif %}
+</div>

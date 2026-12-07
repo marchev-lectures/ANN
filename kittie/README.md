@@ -76,8 +76,9 @@ From then on: add materials and press **Check and publish** in `./main.sh`.
 | unlock material during a course | GitHub → *Actions → “Отключи материал”* |
 | run notebooks on GitHub | `execute: true` → *Actions → “Изпълни тетрадките”* |
 
-Full guides are on each course site under **For instructors**
-(`docs/instructors/`).
+The full instructor guide (bg/en) is in the `guide/` folder of every course
+and opens from the dashboard (`./main.sh` → **Guide**). It is **not**
+published on the course website; students get a short **Help** page instead.
 
 ## Citation and DOI
 
@@ -100,7 +101,8 @@ Copy from a newer Kittie (your content is untouched): `hooks/`, `overrides/`,
 ```
 main.sh, preview.sh, edit-map.sh   entry points (create .venv themselves)
 catalog.yml   units · paths/*.yml curricula · map.yml positions · courses.yml runs
-docs/         content + docs/instructors (guides) + docs/about.md
+docs/         content + docs/about.md (authors) + docs/help.md (help for students)
+guide/        instructor guide (bg, en) — opened from the dashboard, not published
 hooks/ overrides/ scripts/ docs/assets/   the Kittie engine
 .github/workflows/  publish · unlock · run notebooks
 .kittie/      starter courses (bg, en) and this README after init

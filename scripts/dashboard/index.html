@@ -59,6 +59,12 @@
   </section>
 
   <section class="card">
+    <h2>Ръководство за преподаватели</h2>
+    <div id="guide" class="muted">…</div>
+    <p class="muted">Не се публикува в сайта — само за вас.</p>
+  </section>
+
+  <section class="card">
     <h2>2. Състояние</h2>
     <div id="git" class="muted">…</div>
     <div id="pending"></div>
@@ -140,6 +146,7 @@ function alertBox(t) { $("#results").insertAdjacentHTML("afterbegin", `<div clas
 function render(d) {
   state = d;
   if (d.lang) document.documentElement.lang = d.lang;
+  if (d.guide) $("#guide").innerHTML = d.guide.map((g) => `<a href="/guide/${g.name}" target="_blank">${esc(g.title)}</a>`).join("<br>");
   if (d.brand && !brandTouched) { $("#b-color").value = d.brand.color; $("#b-accent").value = d.brand.accent;
     $("#b-current").textContent = d.brand.logo ? "текущо лого: " + d.brand.logo : "без собствено лого"; }
   if (d.site) { $("#site-name").textContent = d.site.name; document.title = "Kittie · " + d.site.name; $("#pv-link").href = d.site.preview; }

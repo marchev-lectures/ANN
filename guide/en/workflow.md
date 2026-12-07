@@ -28,9 +28,14 @@ Publishing commits and pushes only if there are no errors.
 ## Appearance and the author page
 
 - Colours and logo: dashboard → **Appearance**, or `./main.sh brand`.
-- **About the author:** `docs/about.md` (+ photo in `docs/assets/img/`). The
-  publication list fills itself; the “How to cite” box comes from
-  `mkdocs.yml` → `extra.publication` (publisher, edition, year, ISSN, DOI).
+- **About the authors:** one or several authors in `authors.yml` (name,
+  position, institution, photo, bio, interests, ORCID, links); the page is
+  `docs/about.md` and its publication list fills itself.
+- **Publication details:** `mkdocs.yml` → `extra.publication` (publisher,
+  city, country, year — `auto` = current year —, edition, ISSN, DOI, license)
+  are shown **at the bottom of every page**, in the “Publication details”
+  table and in the “How to cite” box.
+- **Help for learners:** `docs/help.md` (menu “Help”).
 
 ## Running notebooks on GitHub
 

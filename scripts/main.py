@@ -284,8 +284,8 @@ def step_publish(message: str) -> dict:
 
 
 # ----------------------------------------------------------------- init
-STARTER_FILES = ["catalog.yml", "courses.yml", "map.yml", "paths", "docs/index.md", "docs/about.md",
-                 "docs/lessons/example-lesson.md", "docs/instructors", "README.md"]
+STARTER_FILES = ["authors.yml", "catalog.yml", "courses.yml", "map.yml", "paths", "docs/index.md", "docs/about.md",
+                 "docs/lessons/example-lesson.md", "docs/help.md", "README.md"]
 
 
 def _only_example_content() -> bool:
@@ -349,8 +349,18 @@ def write_citation(title: str, author: str, site_url: str, repo_url: str, orcid:
     (ROOT / ".zenodo.json").write_text(json.dumps(zen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def set_publication(publisher: str = "", city: str = "", country: str = ""):
+    mk = ROOT / "mkdocs.yml"
+    txt = mk.read_text(encoding="utf-8")
+    for k, v in (("publisher", publisher), ("city", city), ("country", country)):
+        if v:
+            txt = re.sub(rf"^(    {k}:).*$", lambda m: f"{m.group(1)} {json.dumps(v, ensure_ascii=False)}",
+                         txt, count=1, flags=re.M)
+    mk.write_text(txt, encoding="utf-8")
+
+
 def init_course(title: str, author: str, repo: str, description: str = "", lang: str = "",
-                orcid: str = "") -> List[str]:
+                orcid: str = "", publisher: str = "", city: str = "", country: str = "") -> List[str]:
     """Set course title / author / GitHub repository / language in mkdocs.yml and starter pages."""
     out_pre = []
     if lang:
@@ -392,7 +402,7 @@ def init_course(title: str, author: str, repo: str, description: str = "", lang:
     tokens = {"{{TITLE}}": title, "{{AUTHOR}}": author, "{{SITE_URL}}": site_url,
               "{{REPO}}": f"{owner}/{name}", "{{DESCRIPTION}}": desc}
     changed = ["mkdocs.yml"]
-    for f in ("README.md", "docs/index.md", "docs/about.md"):
+    for f in ("README.md", "docs/index.md", "docs/about.md", "authors.yml"):
         p = ROOT / f
         if p.is_file():
             t = p.read_text(encoding="utf-8")
@@ -403,6 +413,12 @@ def init_course(title: str, author: str, repo: str, description: str = "", lang:
                 p.write_text(t2, encoding="utf-8")
                 changed.append(f)
     write_citation(title, author, site_url, f"https://github.com/{owner}/{name}", orcid)
+    set_publication(publisher, city, country)
+    if orcid:
+        af = ROOT / "authors.yml"
+        if af.is_file():
+            af.write_text(re.sub(r'^(    orcid:)\s*""', rf'\1 "{orcid}"', af.read_text(encoding="utf-8"), count=1, flags=re.M),
+                          encoding="utf-8")
     changed += ["CITATION.cff", ".zenodo.json"]
     return out_pre + [f"сайт: {site_url}", f"хранилище: https://github.com/{owner}/{name}",
                       "обновени: " + ", ".join(changed)]
@@ -507,6 +523,9 @@ def main(argv=None):
     it.add_argument("--description", default="")
     it.add_argument("--lang", default="", help="език на сайта: bg | en")
     it.add_argument("--orcid", default="", help="ORCID на автора (за CITATION.cff и Zenodo), напр. 0000-0002-…")
+    it.add_argument("--publisher", default="", help="издател (показва се в долния край на страниците)")
+    it.add_argument("--city", default="", help="град на издателя")
+    it.add_argument("--country", default="", help="държава на издателя")
     a = ap.parse_args(argv)
 
     if a.cmd == "brand":
@@ -526,7 +545,8 @@ def main(argv=None):
         author = a.author or input(_tr(_LANG, "Автор (напр. А. Марчев): ")).strip()
         repo = a.repo or input(_tr(_LANG, "GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ")).strip()
         try:
-            for ln in init_course(title, author, repo, a.description, lang, a.orcid):
+            for ln in init_course(title, author, repo, a.description, lang, a.orcid,
+                                  a.publisher, a.city, a.country):
                 print("✓", ln)
         except ValueError as e:
             print("✗", e)

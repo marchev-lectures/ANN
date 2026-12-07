@@ -281,3 +281,6 @@ body.presenting .slide-cols > div > p:only-child img { max-height: 72vh; }
 .md-typeset .author-photo { width: 11rem; height: 11rem; object-fit: cover; border-radius: 50%; box-shadow: var(--md-shadow-z2); }
 .author-card h2 { margin-top: 0; }
 @media screen and (max-width: 44em) { .author-card { grid-template-columns: 1fr; } }
+.kittie-pub { font-size: 0.64rem; opacity: 0.85; margin-top: 0.2rem; }
+.kittie-pub a { color: inherit; text-decoration: underline; }
+.md-typeset table.colophon th { text-align: left; padding-right: 1.2rem; white-space: nowrap; }

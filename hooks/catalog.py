@@ -37,15 +37,6 @@ log = logging.getLogger("mkdocs.hooks.catalog")
 
 STATE: dict = {}
 
-INSTRUCTOR_PAGES = [
-    ("instr.index", "instructors/index.md"),
-    ("instr.workflow", "instructors/workflow.md"),
-    ("instr.adding", "instructors/adding-units.md"),
-    ("instr.designing", "instructors/designing-curricula.md"),
-    ("instr.running", "instructors/running-a-course.md"),
-    ("instr.modes", "instructors/teaching-modes.md"),
-    ("instr.reference", "instructors/catalog-reference.md"),
-]
 
 
 def T(key: str, **kw) -> str:
@@ -89,6 +80,17 @@ def on_config(config, **kwargs):
     if show_all:
         log.warning(T("log.showall"))
     config.extra["kittie_i18n"] = JS_STRINGS.get(STATE["lang"], JS_STRINGS["bg"])
+    pub = _pub(config)
+    config.extra["kittie_pub"] = {
+        "line": " · ".join(x for x in [
+            ", ".join(y for y in (pub.get("publisher"), pub.get("city"), pub.get("country")) if y),
+            pub["year"] if pub.get("publisher") else "",
+            f"ISSN {pub['issn']}" if pub.get("issn") else "",
+            f"ISBN {pub['isbn']}" if pub.get("isbn") else "",
+        ] if x),
+        "doi": pub.get("doi") or "",
+        "label": T("pub.publisher"),
+    }
     config.extra["kittie_ui"] = {
         "done": T("box.done"), "done_title": T("box.done.title"), "goals": T("box.goals"),
         "related": T("box.related"), "video": T("video"), "curriculum": T("page.run.curriculum"),
@@ -114,11 +116,10 @@ def on_config(config, **kwargs):
     nav.append({T("nav.materials"): mats})
     nav.append({T("nav.tags"): "tags.md"})
     docs = Path(config.docs_dir)
+    if (docs / "help.md").is_file():
+        nav.append({T("nav.help"): "help.md"})
     if (docs / "about.md").is_file():
         nav.append({T("nav.about"): "about.md"})
-    instr = [{T(k): f} for k, f in INSTRUCTOR_PAGES if (docs / f).is_file()]
-    if instr:
-        nav.append({T("nav.instructors"): instr})
     config.nav = nav
     return config
 
@@ -261,7 +262,7 @@ def _page_type(tname: str, t: dict) -> str:
 # ==========================================================================
 # on_page_markdown: placeholders
 # ==========================================================================
-PH = re.compile(r"<!--\s*(map|path-list|catalog|curricula-cards|curricula-maps|runs-cards|tags-index|pdf-embed|external-unit|video-unit|swf|citation)\b([^>]*)-->")
+PH = re.compile(r"<!--\s*(map|path-list|catalog|curricula-cards|curricula-maps|runs-cards|tags-index|pdf-embed|external-unit|video-unit|swf|citation|authors|colophon)\b([^>]*)-->")
 VIDEO_PH = re.compile(r"<!--\s*video\s+(\S+)(?:\s+(.*?))?\s*-->")
 FLASH_PH = re.compile(r"<!--\s*flash\s+(\S+?\.swf)(?:\s+(\d+)x(\d+))?\s*-->")
 
@@ -298,6 +299,10 @@ def on_page_markdown(markdown: str, page, config, files, **kwargs):
                 return _render_tags(page)
             if kind == "citation":
                 return _render_citation(config)
+            if kind == "authors":
+                return _render_authors()
+            if kind == "colophon":
+                return _render_colophon(config)
             if kind == "video-unit":
                 u = STATE["data"].units[args["id"]]
                 return _video_html(video_embed(u["url"]), u["title"])
@@ -559,16 +564,93 @@ def _render_tags(page) -> str:
     return "\n".join(out) + "\n"
 
 
-def _render_citation(config) -> str:
-    """'How to cite' box from mkdocs.yml: site_*, extra.publication."""
-    pub = (config.extra or {}).get("publication") or {}
-    author = config.site_author or ""
-    year = str(pub.get("year") or "")
-    parts = [f"{author}{f' ({year})' if year else ''}. *{config.site_name}*."]
+def _authors() -> list:
+    f = STATE["data"].root / "authors.yml"
+    if not f.is_file():
+        return []
+    import yaml
+    return (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("authors") or []
+
+
+def _author_names(config) -> str:
+    names = [a.get("citation_name") or a.get("name", "") for a in _authors()]
+    return ", ".join(n for n in names if n) or (config.site_author or "")
+
+
+def _pub(config) -> dict:
+    pub = dict((config.extra or {}).get("publication") or {})
+    if str(pub.get("year") or "").lower() in ("", "auto"):
+        import datetime
+        pub["year"] = str(datetime.date.today().year)
+    return pub
+
+
+def _render_authors() -> str:
+    """Author cards from authors.yml (several authors supported)."""
+    out = []
+    for a in _authors():
+        photo = a.get("photo") or "assets/img/author.svg"
+        links = " · ".join(f"[{html.escape(l.get('label', ''))}]({l.get('url', '')})" for l in (a.get("links") or []))
+        if a.get("orcid"):
+            links = (links + " · " if links else "") + f"[ORCID](https://orcid.org/{a['orcid']})"
+        out += [
+            '<div class="author-card" markdown>', "",
+            f'![{html.escape(a.get("name", ""))}]({photo}){{ .author-photo }}', "",
+            '<div markdown>', "",
+            f'### {a.get("name", "")}', "",
+        ]
+        for line in (a.get("position"), a.get("affiliation")):
+            if line:
+                out += [f"**{line}**", ""]
+        if a.get("bio"):
+            out += [str(a["bio"]).strip(), ""]
+        if a.get("interests"):
+            out += [f"*{str(a['interests']).strip()}*", ""]
+        if links:
+            out += [links, ""]
+        out += ["</div>", "</div>", ""]
+    return "\n".join(out) + "\n"
+
+
+def _render_colophon(config) -> str:
+    """Publication details (publisher, place, year, ISSN, DOI, ...)."""
+    pub = _pub(config)
+    rows = [(T("pub.authors"), _author_names(config))]
+    place = ", ".join(x for x in (pub.get("publisher"), pub.get("city"), pub.get("country")) if x)
+    if place:
+        rows.append((T("pub.publisher"), place))
+    rows.append((T("pub.year"), pub["year"]))
     if pub.get("edition"):
-        parts.append(f"{pub['edition']}.")
+        rows.append((T("pub.edition"), pub["edition"]))
+    for k in ("isbn", "issn"):
+        if pub.get(k):
+            rows.append((k.upper(), pub[k]))
+    if pub.get("doi"):
+        rows.append(("DOI", f"[{pub['doi']}](https://doi.org/{pub['doi']})"))
+    if config.site_url:
+        rows.append((T("pub.url"), f"<{config.site_url}>"))
+    if pub.get("license"):
+        rows.append((T("pub.license"), pub["license"]))
+    import re as _re
+
+    def cell(v):  # small markdown subset -> HTML ([text](url), <url>)
+        v = html.escape(str(v), quote=False)
+        v = _re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', v)
+        return _re.sub(r"&lt;(https?://[^&]+)&gt;", r'<a href="\1">\1</a>', v)
+    body = "".join(f"<tr><th>{html.escape(k)}</th><td>{cell(v)}</td></tr>" for k, v in rows)
+    return f'<table class="colophon"><tbody>{body}</tbody></table>\n'
+
+
+
+def _render_citation(config) -> str:
+    """'How to cite' box: authors, title, publisher, place, year, ISSN/DOI, URL."""
+    pub = _pub(config)
+    parts = [f"{_author_names(config)} ({pub['year']}). *{config.site_name}*."]
+    if pub.get("edition"):
+        parts.append(f"{pub['edition'].rstrip('.')}.")
+    place = ", ".join(x for x in (pub.get("city"), pub.get("country")) if x)
     if pub.get("publisher"):
-        parts.append(f"{pub['publisher']}.")
+        parts.append(f"{place + ': ' if place else ''}{pub['publisher'].rstrip('.')}.")
     ids = [f"{k.upper()} {pub[k]}" for k in ("isbn", "issn") if pub.get(k)]
     if pub.get("doi"):
         ids.append(f"DOI [{pub['doi']}](https://doi.org/{pub['doi']})")

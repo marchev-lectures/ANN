@@ -1,4 +1,8 @@
-# For instructors
+# Instructor guide
+
+*This guide lives in the `guide/` folder of the repository and opens from the
+dashboard (`./main.sh` → “Guide”). It is not published on the site — learners
+get a “Help” page instead (`docs/help.md`).*
 
 The site is generated from three kinds of files:
 

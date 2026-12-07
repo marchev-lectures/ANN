@@ -92,15 +92,19 @@ markdown_extensions:
 
 extra:
   generator: false        # скрива „Made with Material for MkDocs“
-  # Данни за издание/цитиране — показват се на страницата „За автора“.
-  # Попълнете при наличие (ISBN/ISSN/DOI); празните полета не се показват.
+  # Данни за изданието — показват се в долния край на всяка страница, на
+  # страницата „За авторите“ и в карето „Как да цитирате“.
+  # year: auto = текущата година при публикуване (или задайте година на изданието)
   publication:
-    publisher: ""
+    publisher: "Eudaimonia Production Ltd."
+    city: "София"
+    country: "България"
+    year: auto
     edition: ""
-    year: ""
-    isbn: ""
     issn: ""
     doi: "10.5281/zenodo.24943555"
+    isbn: ""
+    license: "MIT"
   # Ruffle (Flash емулатор на Rust): зарежда се само на страници с .swf.
   # За самостоятелно хостване сложете ruffle.js + .wasm в docs/assets/vendor/ruffle/
   # и задайте: ruffle_url: assets/vendor/ruffle/ruffle.js

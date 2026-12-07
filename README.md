@@ -28,8 +28,7 @@
 .venv/bin/python scripts/unlock.py --list   # състояние на курсовете
 ```
 
-Подробни ръководства: [За преподаватели](https://marchev-lectures.github.io/ANN/instructors/)
-(или `docs/instructors/`).
+Ръководство за преподаватели: `./main.sh` → **„Ръководство“** (или папка `guide/bg/`).
 
 Сайтът се публикува автоматично от GitHub Actions при всеки `push` в `main`.
 

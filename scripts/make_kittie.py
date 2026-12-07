@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAMEWORK = [
-    "hooks", "overrides", "scripts", "docs/assets", "docs/instructors", "templates",
+    "hooks", "overrides", "scripts", "docs/assets", "guide", "templates",
     ".github/workflows", "main.sh", "preview.sh", "edit-map.sh",
     "requirements.txt", "requirements-notebooks.txt", ".gitignore", "VERSION", "LICENSE",
 ]
@@ -51,7 +51,6 @@ def main(out_folder: str = ""):
         # starters: bg (with the Bulgarian guides of the engine) and en
         starters = kit / ".kittie" / "starters"
         copy(ROOT / "kittie" / "starters" / "bg", starters / "bg")
-        copy(ROOT / "docs" / "instructors", starters / "bg" / "docs" / "instructors")
         copy(ROOT / "kittie" / "starters" / "en", starters / "en")
         copy(starters / "bg", kit)                      # default content: bg (builds as-is)
         for name in ("README.md", "README.bg.md"):      # Kittie product READMEs
@@ -62,9 +61,13 @@ def main(out_folder: str = ""):
         mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
         for k, v in GENERIC.items():
             mk = re.sub(rf"^{k}:.*$", f"{k}: {v}", mk, count=1, flags=re.M)
+        # neutral publication data (each course sets its own)
+        for k in ("publisher", "city", "country", "edition", "issn", "doi", "isbn"):
+            mk = re.sub(rf'^(    {k}:).*$', rf'\1 ""', mk, count=1, flags=re.M)
+        mk = re.sub(r'^(    year:).*$', r'\1 auto', mk, count=1, flags=re.M)
         mk = mk.replace("{{TITLE}}", "Kittie").replace("{{DESCRIPTION}}", "Kittie course").replace("{{AUTHOR}}", "Kittie")
         (kit / "mkdocs.yml").write_text(mk, encoding="utf-8")
-        for f in (kit / "docs" / "index.md", kit / "docs" / "about.md"):
+        for f in (kit / "docs" / "index.md", kit / "docs" / "about.md", kit / "authors.yml"):
             if f.exists():
                 f.write_text(f.read_text(encoding="utf-8").replace("{{TITLE}}", "Kittie")
                              .replace("{{DESCRIPTION}}", "Учебни материали").replace("{{AUTHOR}}", "Преподавател"),

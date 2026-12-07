@@ -13,4 +13,4 @@ map, presentation mode, gradual unlocking and automatic publishing to GitHub Pag
 ./edit-map.sh        # visual editor of the map and curricula
 ```
 
-Guides: section **For instructors** on the site (or `docs/instructors/`).
+Instructor guide: `./main.sh` → **Guide** (or the `guide/en/` folder) — it is not published on the site.

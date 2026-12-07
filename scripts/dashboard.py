@@ -65,6 +65,64 @@ def stop_proc(name):
     PROCS.pop(name, None)
 
 
+GUIDE_ORDER = ["index", "workflow", "adding-units", "designing-curricula", "running-a-course",
+               "teaching-modes", "catalog-reference"]
+GUIDE_CSS = """
+body{margin:0;font:16px/1.6 Roboto,system-ui,sans-serif;color:#222;background:#f4f5f9}
+.wrap{display:grid;grid-template-columns:16rem 1fr;max-width:1200px;margin:0 auto;gap:1.5rem;padding:1rem}
+nav{position:sticky;top:1rem;align-self:start;background:#fff;border-radius:10px;padding:1rem}
+nav a{display:block;padding:.25rem 0;color:#3f51b5;text-decoration:none}nav a.on{font-weight:700}
+article{background:#fff;border-radius:10px;padding:1.5rem 2rem;min-width:0}
+h1{color:#3f51b5;margin-top:0}table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ddd;padding:.35rem .6rem;text-align:left;vertical-align:top}
+pre{background:#272822;color:#f8f8f2;padding:.8rem;border-radius:6px;overflow:auto}code{background:#eef0fb;padding:.05rem .3rem;border-radius:3px}
+pre code{background:none;padding:0}.admonition{border-left:4px solid #ff6e42;background:#fff5f0;padding:.5rem 1rem;margin:1rem 0;border-radius:4px}
+.admonition-title{font-weight:700;margin:0}.tabbed-set{border:1px solid #ddd;border-radius:6px;padding:.6rem 1rem;margin:1rem 0}
+.tabbed-set>input{display:none}.tabbed-labels{display:flex;gap:1rem;border-bottom:1px solid #ddd;margin-bottom:.5rem}
+.tabbed-labels label{cursor:pointer;padding:.2rem 0;color:#3f51b5}.top{display:block;margin-bottom:1rem}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}nav{position:static}}
+"""
+
+
+def guide_dir() -> Path:
+    lang = lang_of(ROOT)
+    d = ROOT / "guide" / lang
+    return d if d.is_dir() else ROOT / "guide" / "bg"
+
+
+def guide_pages() -> list:
+    d = guide_dir()
+    if not d.is_dir():
+        return []
+    names = [p.stem for p in d.glob("*.md")]
+    names.sort(key=lambda n: (GUIDE_ORDER.index(n) if n in GUIDE_ORDER else 99, n))
+    out = []
+    for n in names:
+        first = next((ln[2:].strip() for ln in (d / f"{n}.md").read_text(encoding="utf-8").splitlines()
+                      if ln.startswith("# ")), n)
+        out.append({"name": n, "title": first})
+    return out
+
+
+def guide_html(name: str) -> str:
+    import markdown
+    d = guide_dir()
+    f = d / f"{name}.md"
+    if not re.fullmatch(r"[a-z0-9-]+", name) or not f.is_file():
+        return ""
+    txt = f.read_text(encoding="utf-8")
+    txt = re.sub(r"\]\(([a-z0-9-]+)\.md(#[^)]*)?\)", lambda m: f"](/guide/{m.group(1)}{m.group(2) or ''})", txt)
+    body = markdown.markdown(txt, extensions=["tables", "admonition", "attr_list", "md_in_html", "toc",
+                                              "pymdownx.superfences", "pymdownx.details",
+                                              "pymdownx.tabbed"], extension_configs={
+        "pymdownx.tabbed": {"alternate_style": True}})
+    nav = "".join(f'<a href="/guide/{p["name"]}"{" class=on" if p["name"] == name else ""}>{p["title"]}</a>'
+                  for p in guide_pages())
+    back = tr(lang_of(ROOT), "← Контролен панел")
+    return (f'<!DOCTYPE html><html lang="{lang_of(ROOT)}"><head><meta charset="utf-8"><title>Kittie · {name}</title>'
+            f'<style>{GUIDE_CSS}</style></head><body><div class="wrap"><nav><a class="top" href="/">{back}</a>{nav}</nav>'
+            f"<article>{body}</article></div></body></html>")
+
+
 def site_info() -> dict:
     txt = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     name = re.search(r"^site_name:\s*(.+)$", txt, re.M)
@@ -86,6 +144,7 @@ def status() -> dict:
         "lang": lang,
         "tool_en": TOOL_EN if lang != "bg" else {},
         "site": site_info(),
+        "guide": guide_pages(),
         "brand": ann.brand_state(),
         "git": st,
         "unregistered": ann.unregistered(),
@@ -123,6 +182,17 @@ class Handler(BaseHTTPRequestHandler):
             return
         if u.path == "/api/status":
             return self._json(status())
+        if u.path.startswith("/guide"):
+            name = u.path[len("/guide"):].strip("/") or "index"
+            page = guide_html(name)
+            if page:
+                body = page.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
         self._json({"error": "not found"}, 404)
 
     def do_POST(self):

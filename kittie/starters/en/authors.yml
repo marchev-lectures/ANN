@@ -1,0 +1,16 @@
+# Authors / Автори — shown on docs/about.md and in the citation. Several authors are allowed.
+# photo: path under docs/ (e.g. assets/img/author.jpg) or a full URL
+authors:
+  - name: "{{AUTHOR}}"
+    position: ""
+    affiliation: ""
+    photo: "assets/img/author.svg"
+    orcid: ""
+    bio: >
+      Short biography — replace this text.
+    interests: ""
+    links: []
+  # - name: "Second author"
+  #   affiliation: "…"
+  #   photo: "assets/img/author2.jpg"
+  #   bio: "…"
