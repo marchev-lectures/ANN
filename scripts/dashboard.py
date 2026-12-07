@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -63,9 +64,19 @@ def stop_proc(name):
     PROCS.pop(name, None)
 
 
+def site_info() -> dict:
+    txt = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    name = re.search(r"^site_name:\s*(.+)$", txt, re.M)
+    url = re.search(r"^site_url:\s*(\S+)", txt, re.M)
+    path = urlparse(url.group(1)).path if url else "/"
+    return {"name": name.group(1).strip().strip("'\"") if name else "Курс",
+            "preview": f"http://127.0.0.1:8000{path or '/'}"}
+
+
 def status() -> dict:
     st = ann.git_state()
     return {
+        "site": site_info(),
         "git": st,
         "unregistered": ann.unregistered(),
         "pptx": [p.relative_to(ROOT).as_posix() for p in ann.DOCS.rglob("*.pptx")

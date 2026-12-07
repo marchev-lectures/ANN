@@ -1,4 +1,4 @@
-"""Shared logic for the ANN course site.
+"""Shared logic for the course site.
 
 Used by hooks/catalog.py (MkDocs hook), scripts/unlock.py and
 scripts/map_editor.py, so that visibility, unlocking and the curriculum graph

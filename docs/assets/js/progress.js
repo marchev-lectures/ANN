@@ -1,7 +1,9 @@
 /* "Готово ✓" tracking — stored only in this browser (localStorage). */
 (function () {
-  const KEY = "ann-done";
-  const CTX = "ann-context";
+  // one key per course site (several courses can live on the same github.io domain)
+  const SITE = (location.pathname.split("/").filter(Boolean)[0] || "site").toLowerCase();
+  const KEY = SITE + ":done";
+  const CTX = SITE + ":context";
 
   const ANN = (window.ANN = window.ANN || {});
   ANN.done = function () {

@@ -2,7 +2,7 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8">
-<title>Контролен панел — ANN материали</title>
+<title>Контролен панел</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
 </head>
 <body>
 <header>
-  <h1>🧠 Контролен панел — Изкуствени невронни мрежи</h1>
+  <h1>🧠 Контролен панел — <span id="site-name"></span></h1>
   <span class="spacer"></span>
   <span id="busy">⏳ работи…</span>
 </header>
@@ -47,7 +47,7 @@
     <div class="row">
       <span>Преглед на сайта</span> <span id="pv" class="pill off">спрян</span>
       <button data-proc="preview">▶ Старт</button>
-      <a id="pv-link" href="http://127.0.0.1:8000/ANN/" target="_blank" hidden>отвори ↗</a>
+      <a id="pv-link" href="http://127.0.0.1:8000/" target="_blank" hidden>отвори ↗</a>
     </div>
     <div class="row">
       <span>Редактор на картата</span> <span id="ed" class="pill off">спрян</span>
@@ -113,6 +113,7 @@ function alertBox(t) { $("#results").insertAdjacentHTML("afterbegin", `<div clas
 
 function render(d) {
   state = d;
+  if (d.site) { $("#site-name").textContent = d.site.name; document.title = "Контролен панел — " + d.site.name; $("#pv-link").href = d.site.preview; }
   const g = d.git;
   $("#git").innerHTML = g.repo
     ? `Клон <b>${esc(g.branch)}</b> · ${g.changes.length ? `<b>${g.changes.length}</b> локални промени` : "няма локални промени"}` +

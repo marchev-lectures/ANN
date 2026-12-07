@@ -5,6 +5,7 @@
     ./main.sh check           # всички проверки и преобразувания, без публикуване
     ./main.sh publish         # проверки + commit + push (пита за потвърждение)
     ./main.sh publish -m "Нов урок за CNN" --yes
+    ./main.sh init           # настройка на нов курс (заглавие, автор, GitHub хранилище)
 
 Стъпки (в този ред):
   1. git      — изтегля промените от GitHub (бутона „Отключи материал“, редакции в сайта)
@@ -71,7 +72,7 @@ def git_state() -> dict:
 def step_git(pull: bool = True) -> dict:
     st = git_state()
     if not st.get("repo"):
-        return result("git", "error", ["Папката не е git хранилище."])
+        return result("git", "warn", ["Папката още не е git хранилище — виж KIT.md, стъпка 5 (първо публикуване)."])
     lines = [f"клон: {st['branch']}"]
     if pull:
         f = run(["git", "fetch", "--quiet"])
@@ -273,6 +274,44 @@ def step_publish(message: str) -> dict:
     return result("публикуване", "ok", lines)
 
 
+# ----------------------------------------------------------------- init
+def init_course(title: str, author: str, repo: str, description: str = "") -> List[str]:
+    """Set course title / author / GitHub repository in mkdocs.yml and starter pages."""
+    m = re.fullmatch(r"(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?", repo.strip())
+    if not m:
+        raise ValueError("хранилището трябва да е във вида акаунт/име (напр. marchev-lectures/risk)")
+    owner, name = m.group(1), m.group(2)
+    site_url = f"https://{owner.lower()}.github.io/{name}/"
+    desc = description or f"Учебни материали: {title}"
+    fields = {
+        "site_name": title, "site_description": desc, "site_author": author, "site_url": site_url,
+        "repo_url": f"https://github.com/{owner}/{name}", "repo_name": f"{owner}/{name}",
+        "copyright": f"Учебни материали на {author}",
+    }
+    mk = ROOT / "mkdocs.yml"
+    txt = mk.read_text(encoding="utf-8")
+    for k, v in fields.items():
+        line = f"{k}: {json.dumps(v, ensure_ascii=False)}"
+        txt, n = re.subn(rf"^{k}:.*$", lambda _m: line, txt, count=1, flags=re.M)
+        if not n:
+            txt = line + "\n" + txt
+    mk.write_text(txt, encoding="utf-8")
+    tokens = {"{{TITLE}}": title, "{{AUTHOR}}": author, "{{SITE_URL}}": site_url,
+              "{{REPO}}": f"{owner}/{name}", "{{DESCRIPTION}}": desc}
+    changed = ["mkdocs.yml"]
+    for f in ("README.md", "docs/index.md"):
+        p = ROOT / f
+        if p.is_file():
+            t = p.read_text(encoding="utf-8")
+            t2 = t
+            for a, b in tokens.items():
+                t2 = t2.replace(a, b)
+            if t2 != t:
+                p.write_text(t2, encoding="utf-8")
+                changed.append(f)
+    return [f"сайт: {site_url}", f"хранилище: https://github.com/{owner}/{name}", "обновени: " + ", ".join(changed)]
+
+
 # ---------------------------------------------------------------------------
 def check_all(pull: bool = True) -> List[dict]:
     steps = [lambda: step_git(pull), step_pptx, step_catalog, step_size, step_notebooks, step_build]
@@ -298,7 +337,25 @@ def main(argv=None):
     pb = sub.add_parser("publish", help="проверки + commit + push")
     pb.add_argument("-m", "--message", default="", help="описание на промените")
     pb.add_argument("--yes", action="store_true", help="без въпрос за потвърждение")
+    it = sub.add_parser("init", help="настройка на нов курс")
+    it.add_argument("--title")
+    it.add_argument("--author")
+    it.add_argument("--repo", help="GitHub хранилище: акаунт/име")
+    it.add_argument("--description", default="")
     a = ap.parse_args(argv)
+
+    if a.cmd == "init":
+        title = a.title or input("Заглавие на курса: ").strip()
+        author = a.author or input("Автор (напр. А. Марчев): ").strip()
+        repo = a.repo or input("GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ").strip()
+        try:
+            for ln in init_course(title, author, repo, a.description):
+                print("✓", ln)
+        except ValueError as e:
+            print("✗", e)
+            return 1
+        print("\nСледващи стъпки: виж KIT.md, стъпки 4–6 (преглед, първо публикуване, GitHub Pages).")
+        return 0
 
     if a.cmd in (None, "dashboard"):
         from dashboard import serve  # noqa: E402

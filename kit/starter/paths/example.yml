@@ -1,0 +1,18 @@
+# Учебна програма — редактирайте ръчно или визуално:  ./edit-map.sh
+id: example
+title: Примерна програма
+order: 1
+level: начинаещи
+description: >
+  Кратко описание — показва се в легендата под картата и на началната страница.
+color: "#1e88e5"          # цвят на пътя в общата карта
+
+modules:
+  - title: Първи модул
+    steps:
+      - example-lesson
+      - example-demo
+    optional: [example-video]
+
+edges: []
+hide_edges: []

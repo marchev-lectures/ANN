@@ -30,11 +30,11 @@
 === "Локално (git + преглед)"
 
     ```bash
-    git clone https://github.com/marchev-lectures/ANN.git
-    cd ANN
+    git clone https://github.com/<акаунт>/<хранилище>.git
+    cd <хранилище>
 
     ./main.sh                     # контролен панел: проверка, преглед, редактор, публикуване
-    ./preview.sh                 # само преглед на http://127.0.0.1:8000/ANN/
+    ./preview.sh                 # само преглед на сайта локално
     ./preview.sh all             # преглед с ВСИЧКИ (и още заключени) материали
     ./edit-map.sh applied        # визуален редактор на програма
     ```

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Сглобява „Course Site Kit“ — zip с инструментариума и примерен курс.
+
+    python scripts/make_kit.py          # -> dist/course-site-kit-<версия>.zip
+
+Инструментариумът се взима от текущото хранилище (винаги актуален), а
+съдържанието — от kit/starter/ (малък примерен курс). Нищо от материалите на
+този курс не влиза в zip-а.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FRAMEWORK = [
+    "hooks", "overrides", "scripts", "docs/assets", "docs/instructors", "templates",
+    ".github/workflows", "main.sh", "preview.sh", "edit-map.sh",
+    "requirements.txt", "requirements-notebooks.txt", ".gitignore", "VERSION", "LICENSE",
+]
+SKIP = {"__pycache__", ".ipynb_checkpoints"}
+GENERIC = {
+    "site_name": '"{{TITLE}}"', "site_description": '"{{DESCRIPTION}}"', "site_author": '"{{AUTHOR}}"',
+    "site_url": "https://example.github.io/course/", "repo_url": "https://github.com/example/course",
+    "repo_name": "example/course", "copyright": '"Учебни материали"',
+}
+
+
+def copy(src: Path, dst: Path):
+    if src.is_dir():
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*SKIP), dirs_exist_ok=True)
+    elif src.is_file():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+
+
+def main():
+    version = (ROOT / "VERSION").read_text().strip()
+    out_dir = ROOT / "dist"
+    out_dir.mkdir(exist_ok=True)
+    zpath = out_dir / f"course-site-kit-{version}.zip"
+    with tempfile.TemporaryDirectory() as tmp:
+        kit = Path(tmp) / "course-site-kit"
+        for rel in FRAMEWORK:
+            copy(ROOT / rel, kit / rel)
+        copy(ROOT / "kit" / "starter", kit)
+        copy(ROOT / "kit" / "KIT.md", kit / "KIT.md")
+        (kit / "scripts" / "make_kit.py").unlink(missing_ok=True)
+        for d in ("exercises", "case-studies", "projects", "demos", "resources", "publications"):
+            (kit / "docs" / d).mkdir(parents=True, exist_ok=True)
+            (kit / "docs" / d / ".gitkeep").touch()
+        mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+        for k, v in GENERIC.items():
+            mk = re.sub(rf"^{k}:.*$", f"{k}: {v}", mk, count=1, flags=re.M)
+        (kit / "mkdocs.yml").write_text(mk, encoding="utf-8")
+        # fill starter tokens with neutral defaults so the kit builds as-is
+        for f in (kit / "mkdocs.yml",):
+            t = f.read_text(encoding="utf-8")
+            t = t.replace("{{TITLE}}", "Моят курс").replace("{{DESCRIPTION}}", "Учебни материали").replace("{{AUTHOR}}", "Преподавател")
+            f.write_text(t, encoding="utf-8")
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            for p in sorted(kit.rglob("*")):
+                if p.is_file():
+                    info = zipfile.ZipInfo.from_file(p, p.relative_to(kit.parent).as_posix())
+                    if p.suffix == ".sh" or p.parent.name == "scripts" and p.suffix == ".py":
+                        info.external_attr = 0o100755 << 16
+                    with open(p, "rb") as fh:
+                        z.writestr(info, fh.read(), zipfile.ZIP_DEFLATED)
+    print(f"✓ {zpath.relative_to(ROOT)} ({zpath.stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
