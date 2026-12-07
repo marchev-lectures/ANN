@@ -363,6 +363,9 @@ def init_course(title: str, author: str, repo: str, description: str = "", lang:
                 orcid: str = "", publisher: str = "", city: str = "", country: str = "") -> List[str]:
     """Set course title / author / GitHub repository / language in mkdocs.yml and starter pages."""
     out_pre = []
+    orcid = (orcid or "").strip().replace("https://orcid.org/", "")
+    if orcid and not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
+        raise ValueError("ORCID трябва да е във вида 0000-0002-1825-0097 (или оставете празно)")
     if lang:
         if lang not in ("bg", "en"):
             raise ValueError("езикът трябва да е bg или en")
@@ -541,11 +544,16 @@ def main(argv=None):
 
     if a.cmd == "init":
         lang = a.lang or (input("Language / Език [bg/en] (bg): ").strip().lower() or "bg")
+        if lang in ("bg", "en"):
+            globals()["_LANG"] = lang  # messages from here on in the chosen language
         title = a.title or input(_tr(lang, "Заглавие на курса: ")).strip()
-        author = a.author or input(_tr(_LANG, "Автор (напр. А. Марчев): ")).strip()
-        repo = a.repo or input(_tr(_LANG, "GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ")).strip()
+        author = a.author or input(_tr(lang, "Автор (напр. А. Марчев): ")).strip()
+        repo = a.repo or input(_tr(lang, "GitHub хранилище (акаунт/име, напр. marchev-lectures/risk): ")).strip()
+        orcid = a.orcid
+        if not a.orcid and not (a.title and a.author and a.repo):
+            orcid = input(_tr(lang, "ORCID (по желание — Enter за пропускане): ")).strip()
         try:
-            for ln in init_course(title, author, repo, a.description, lang, a.orcid,
+            for ln in init_course(title, author, repo, a.description, lang, orcid,
                                   a.publisher, a.city, a.country):
                 print("✓", ln)
         except ValueError as e:

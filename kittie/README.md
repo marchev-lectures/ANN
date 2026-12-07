@@ -40,7 +40,7 @@ Linux or macOS (Windows: WSL), **Python 3.9+**, **git**, a **GitHub** account.
    ./main.sh init
    ```
    It asks for the **language** (bg/en), **title**, **author**, **GitHub
-   repository** (`<owner>/risk`) and optionally your **ORCID**. The first run
+   repository** (`<owner>/risk`) and — optionally, Enter skips it — your **ORCID**. The first run
    creates `.venv` and installs everything. It writes the title and addresses
    into `mkdocs.yml`, puts in the starter course of the chosen language, creates
    `CITATION.cff` / `.zenodo.json`, and moves this README to `.kittie/`
