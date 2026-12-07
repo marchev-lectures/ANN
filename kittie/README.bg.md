@@ -17,32 +17,47 @@ Pages — на **български** или **английски**.
 
 Версия: `VERSION` · Автор: Ангел Марчев, мл. · Лиценз: MIT · English: [README.md](README.md)
 
-## Нов курс (≈ 10 минути)
+## Нов курс от този шаблон (≈ 10 минути)
 
-1. **Вземете Kittie:** в GitHub **Use this template → Create a new repository**
-   (собственик, напр. организацията ви) и го клонирайте — или разархивирайте
-   `kittie-<версия>.zip` в нова папка.
-2. **В папката:**
+1. **Ново хранилище:** горе в това хранилище натиснете **Use this template →
+   Create a new repository**.
+   - *Owner:* напр. **marchev-lectures** (или личния ви акаунт)
+   - *Repository name:* кратко, напр. `risk` → сайтът ще е `https://<собственик>.github.io/risk/`
+   - *Visibility:* **Public** (GitHub Pages е безплатен за публични хранилища)
+   - → **Create repository**
+2. **Клонирайте го** на компютъра си:
    ```bash
-   ./main.sh init      # език (bg/en), заглавие, автор, GitHub хранилище, ORCID
+   git clone https://github.com/<собственик>/risk.git
+   cd risk
    ```
-   Първото стартиране създава `.venv`. Този файл отива в `.kittie/`, а курсът
-   получава собствен `README.md`.
-3. **Външен вид (по желание):** `./main.sh brand --color "#00695c" --logo лого.png`;
-   попълнете `docs/about.md`.
-4. **Преглед:** `./main.sh` → „Преглед на сайта“ → *отвори*.
-5. **Първо публикуване** (без `git init`/`remote`, ако сте ползвали *Use this template*):
+3. **Настройте курса:**
    ```bash
-   git init -b main
-   git remote add origin https://github.com/<акаунт>/<име>.git
-   git add -A && git commit -m "Начален сайт"
-   git push -u origin main
+   ./main.sh init
    ```
-6. **GitHub Pages** (еднократно): *Settings → Pages → Source: **GitHub Actions***,
-   после *Actions → „Публикуване на сайта“ → Run workflow*.
+   Пита за **език** (bg/en), **заглавие**, **автор**, **GitHub хранилище**
+   (`<собственик>/risk`) и по желание **ORCID**. Първото стартиране създава
+   `.venv`. Записва заглавието и адресите в `mkdocs.yml`, слага примерния курс
+   на избрания език, създава `CITATION.cff` / `.zenodo.json` и премества този
+   файл в `.kittie/` (курсът получава собствен `README.md`).
+4. **Външен вид (по желание):** `./main.sh brand --color "#00695c" --logo лого.png`
+   (или контролният панел → „Външен вид“); попълнете `docs/about.md`.
+5. **Преглед:** `./main.sh` → „Преглед на сайта“ → *отвори*.
+6. **Публикуване:** `./main.sh` → **„Провери и публикувай“** (или
+   `git add -A && git commit -m "Начален сайт" && git push`).
+7. **Включете GitHub Pages** в новото хранилище (еднократно):
+   **Settings → Pages → Build and deployment → Source: GitHub Actions**, после
+   **Actions → „Публикуване на сайта“ → Run workflow**. След ~2 минути сайтът е
+   на `https://<собственик>.github.io/risk/`.
 
-Оттук нататък: `./main.sh` → **„Провери и публикувай“**. Подробните
-ръководства са в сайта, раздел **„За преподаватели“**.
+Оттук нататък: добавяте материали и натискате **„Провери и публикувай“** в
+`./main.sh`. Подробните ръководства са в сайта, раздел **„За преподаватели“**.
+
+> **Без шаблон в GitHub:** разархивирайте `kittie-<версия>.zip` в нова папка,
+> стъпки 3–5, после `git init -b main`, `git remote add origin
+> https://github.com/<собственик>/<име>.git`, commit, `git push -u origin main`
+> и стъпка 7.
+
+> Самото шаблонно хранилище не се публикува в Pages — само курсовете от него.
 
 ## Цитиране и DOI
 

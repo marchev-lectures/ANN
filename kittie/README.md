@@ -22,32 +22,48 @@ Version: see `VERSION` · Author: Angel Marchev, Jr. · License: MIT ·
 
 Linux or macOS (Windows: WSL), **Python 3.9+**, **git**, a **GitHub** account.
 
-## Create a new course (≈ 10 minutes)
+## Create a new course from this template (≈ 10 minutes)
 
-1. **Get Kittie:** on GitHub press **Use this template → Create a new
-   repository** (choose the owner, e.g. your organisation), then clone it —
-   or unzip `kittie-<version>.zip` into a new folder.
-2. **Enter the folder** and set up the course:
+1. **New repository:** at the top of this repository press **Use this template →
+   Create a new repository**.
+   - *Owner:* e.g. **marchev-lectures** (or your own account)
+   - *Repository name:* short, e.g. `risk` → the site will be `https://<owner>.github.io/risk/`
+   - *Visibility:* **Public** (GitHub Pages is free for public repositories)
+   - → **Create repository**
+2. **Clone it** to your computer and enter the folder:
    ```bash
-   ./main.sh init            # language (bg/en), title, author, GitHub repository, ORCID
+   git clone https://github.com/<owner>/risk.git
+   cd risk
    ```
-   The first run creates `.venv` and installs everything. This README moves to
-   `.kittie/README.kittie.md`; the course gets its own `README.md`.
-3. **Appearance (optional):** `./main.sh brand --color "#00695c" --logo logo.png`
-   and fill in `docs/about.md`.
-4. **Preview:** `./main.sh` → *Site preview* → *open*.
-5. **First publish** (skip `git init`/`remote` if you used *Use this template*):
+3. **Set up the course:**
    ```bash
-   git init -b main
-   git remote add origin https://github.com/<account>/<name>.git
-   git add -A && git commit -m "Initial course site"
-   git push -u origin main
+   ./main.sh init
    ```
-6. **Turn on GitHub Pages** (once): *Settings → Pages → Source: **GitHub
-   Actions***, then *Actions → “Публикуване на сайта” → Run workflow*.
-   The site is at `https://<account>.github.io/<name>/`.
+   It asks for the **language** (bg/en), **title**, **author**, **GitHub
+   repository** (`<owner>/risk`) and optionally your **ORCID**. The first run
+   creates `.venv` and installs everything. It writes the title and addresses
+   into `mkdocs.yml`, puts in the starter course of the chosen language, creates
+   `CITATION.cff` / `.zenodo.json`, and moves this README to `.kittie/`
+   (the course gets its own `README.md`).
+4. **Appearance (optional):** `./main.sh brand --color "#00695c" --logo logo.png`
+   (or the dashboard → *Appearance*) and fill in `docs/about.md`.
+5. **Preview:** `./main.sh` → *Site preview* → *open*.
+6. **Publish:** `./main.sh` → **Check and publish** (or
+   `git add -A && git commit -m "Initial course site" && git push`).
+7. **Turn on GitHub Pages** in the new repository (once):
+   **Settings → Pages → Build and deployment → Source: GitHub Actions**, then
+   **Actions → “Публикуване на сайта” → Run workflow**. After ~2 minutes the
+   site is at `https://<owner>.github.io/risk/`.
 
-From then on: `./main.sh` → **Check and publish**.
+From then on: add materials and press **Check and publish** in `./main.sh`.
+
+> **Without GitHub templates:** unzip `kittie-<version>.zip` into a new folder,
+> run steps 3–5, then `git init -b main`, `git remote add origin
+> https://github.com/<owner>/<name>.git`, commit and `git push -u origin main`,
+> and step 7.
+
+> This template repository itself is never published to Pages — only the
+> courses created from it.
 
 ## Everyday use
 
