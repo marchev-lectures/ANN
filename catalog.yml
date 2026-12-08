@@ -467,3 +467,11 @@ units:
     file: publications/lyubchev-marchev_neads-workload-scheduling_2026.pdf
     summary: "D. Lyubchev, A. Marchev, Jr. — ICECET 2026, Rome."
     related: [pub-neads-modeling]
+
+  # ---- добавени автоматично от ./main.sh — проверете заглавие, ниво и теми ----
+  - id: ann-high-school-2026
+    title: "Ann high school 2026"
+    type: урок
+    level: средно            # TODO: начинаещи | средно | напреднали
+    topics: []
+    file: lessons/ANN-high-school-2026.pdf

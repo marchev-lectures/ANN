@@ -55,6 +55,7 @@ def main(out_folder: str = ""):
         copy(starters / "bg", kit)                      # default content: bg (builds as-is)
         for name in ("README.md", "README.bg.md"):      # Kittie product READMEs
             copy(ROOT / "kittie" / name, kit / name)
+        copy(ROOT / "kittie" / "HANDOVER.md", kit / ".kittie" / "HANDOVER.md")  # developer handover
         for d in ("exercises", "case-studies", "projects", "demos", "resources", "publications"):
             (kit / "docs" / d).mkdir(parents=True, exist_ok=True)
             (kit / "docs" / d / ".gitkeep").touch()
