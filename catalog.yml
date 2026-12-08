@@ -469,3 +469,10 @@ units:
     related: [pub-neads-modeling]
 
   # ---- добавени автоматично от ./main.sh — проверете заглавие, ниво и теми ----
+  # ---- добавени автоматично от ./main.sh — проверете заглавие, ниво и теми ----
+  - id: ann-high-school-2026
+    title: "Ann high school 2026"
+    type: урок
+    level: средно            # TODO: начинаещи | средно | напреднали
+    topics: []
+    file: lessons/ANN-high-school-2026.pdf
