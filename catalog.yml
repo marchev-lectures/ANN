@@ -49,7 +49,7 @@ units:
     type: урок
     level: начинаещи
     topics: [основи]
-    url: lessons/ANN-high-school-2026.pdf
+    file: lessons/ANN-high-school-2026.pdf
     summary: Основната презентация от лекциите на А. Марчев.
 
   - id: architectures
